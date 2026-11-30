@@ -1,0 +1,32 @@
+---
+layout: layouts/inner-page.njk
+permalink: how-to-videos.html
+title: How-to videos
+heading: How-to videos
+description: "Short videos showing how to register, start a SIP and redeem mutual funds with ARJA Investments."
+intro: "Step-by-step videos for the things investors ask us about most."
+---
+{% from "components/icons.njk" import icon %}
+{%- set videos = [
+  ["How to register", "Open your account and complete KYC online."],
+  ["How to start a SIP", "Choose a fund, set an amount and approve the mandate."],
+  ["How to redeem", "Withdraw money from a scheme to your bank account."]
+] %}
+
+<section class="section">
+  <div class="container">
+    <div class="grid grid--3" data-reveal-group>
+      {%- for v in videos %}
+      <article class="info-card" data-reveal>
+        <div class="video-slot">
+          {#- Replace this placeholder with: <iframe src="https://www.youtube-nocookie.com/embed/VIDEO_ID" title="{{ v[0] }}" loading="lazy" allowfullscreen></iframe> -#}
+          {{ icon("play") }}
+        </div>
+        <h2 class="video-title">{{ v[0] }}</h2>
+        <p>{{ v[1] }}</p>
+        <p><span class="placeholder">[PLACEHOLDER: YouTube link]</span></p>
+      </article>
+      {%- endfor %}
+    </div>
+  </div>
+</section>

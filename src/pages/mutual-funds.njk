@@ -1,0 +1,63 @@
+---
+layout: layouts/inner-page.njk
+permalink: mutual-funds.html
+title: Mutual Funds
+heading: Mutual funds, made simple
+description: "Invest in mutual funds from 43 fund houses with ARJA Investments, AMFI ARN 34180. SIPs, lump sums, ELSS and more, with help choosing funds for your goals."
+intro: "Invest across 43 fund houses through one registered distributor. Start a SIP or invest a lump sum, and get help choosing funds that fit your goal."
+---
+{% from "components/icons.njk" import icon %}
+{% from "components/cards.njk" import sectionHead %}
+
+<section class="section" aria-labelledby="sip-simple">
+  <div class="container split">
+    <div>
+      {{ sectionHead("sip-simple", "Investing in SIP is simple and quick") }}
+      <p data-reveal><span class="placeholder">[PLACEHOLDER]</span> A Systematic Investment Plan (SIP) invests a fixed amount in a mutual fund scheme at regular intervals. Start small, stay regular, and let time work for you.</p>
+      <p class="mt-5" data-reveal><a class="btn btn--primary" href="{{ site.getStartedUrl }}">Start a SIP {{ icon("arrow-right", "btn__icon btn__icon--arrow") }}</a></p>
+    </div>
+    <ol class="steps info-card" data-reveal>
+      <li class="steps__item"><span class="steps__num">1</span><div><h3>Choose a scheme</h3><p>Pick a fund yourself, or tell us your goal and we'll suggest options.</p></div></li>
+      <li class="steps__item"><span class="steps__num">2</span><div><h3>Set your amount and date</h3><p>Decide how much to invest each month and on which date.</p></div></li>
+      <li class="steps__item"><span class="steps__num">3</span><div><h3>Approve once, invest automatically</h3><p>Approve the bank mandate once. Your SIP runs on its own after that.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section section--alt" aria-labelledby="types-title">
+  <div class="container">
+    {{ sectionHead("types-title", "Kinds of mutual funds", "Each kind suits a different goal and time frame. We'll help you find the right mix.", "split") }}
+    <div class="grid grid--3" data-reveal-group>
+      <article class="info-card" data-reveal><span class="icon-tile">{{ icon("chart-up") }}</span><h3>Equity funds</h3><p>Invest mainly in shares. Suit long-term goals of 5 years or more, with bigger ups and downs along the way.</p></article>
+      <article class="info-card" data-reveal><span class="icon-tile">{{ icon("bank") }}</span><h3>Debt funds</h3><p>Invest in bonds and money market instruments. Usually steadier than equity, for shorter goals and regular income.</p></article>
+      <article class="info-card" data-reveal><span class="icon-tile">{{ icon("pie") }}</span><h3>Hybrid funds</h3><p>Mix equity and debt in one scheme. A simple way to balance growth and stability.</p></article>
+      <article class="info-card" data-reveal><span class="icon-tile">{{ icon("percent") }}</span><h3>ELSS (tax saving)</h3><p>Equity funds with a 3-year lock-in that can reduce your tax under the old regime. <a href="learn.html#elss-explained">How ELSS works</a></p></article>
+      <article class="info-card" data-reveal><span class="icon-tile">{{ icon("target") }}</span><h3>Index funds</h3><p>Follow a market index such as the Nifty 50, usually at a lower cost than actively managed funds.</p></article>
+      <article class="info-card" data-reveal><span class="icon-tile">{{ icon("clock") }}</span><h3>Liquid funds</h3><p>Very short-term debt funds, for money you may need soon or want to park for a while.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="faq-title">
+  <div class="container split align-start">
+    {{ sectionHead("faq-title", "Common questions", 'Can\'t find your answer? <a href="contact.html">Ask us</a>.') }}
+    <div class="faq" data-reveal>
+      {%- for f in faqs %}
+      <details>
+        <summary>{{ f.q }} {{ icon("plus") }}</summary>
+        <p>{{ f.a }}</p>
+      </details>
+      {%- endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section--alt" id="fund-houses" aria-labelledby="amc-list-title">
+  <div class="container">
+    {{ sectionHead("amc-list-title", "Fund houses you can invest in", "We distribute schemes from these " + (amcs | length) + " asset management companies (AMCs).", "split") }}
+    <ul class="amc-list" data-reveal>
+      {%- for amc in amcs %}<li>{{ amc }}</li>{% endfor %}
+    </ul>
+    <p class="calc__note mt-5">Fund house names are trademarks of their respective owners. {{ site.riskLine }}</p>
+  </div>
+</section>

@@ -1,0 +1,15 @@
+/* Shared stylesheet for every page. Order: tokens, reset, base, layout, components. */
+@import "00-tokens.css";
+@import "01-reset.css";
+@import "02-base.css";
+@import "03-layout.css";
+@import "components/buttons.css";
+@import "components/header.css";
+@import "components/footer.css";
+@import "components/cards.css";
+@import "components/forms.css";
+@import "components/sections.css";
+@import "components/whatsapp.css";
+@import "components/marquee.css";
+@import "components/testimonials.css";
+@import "components/motion.css";

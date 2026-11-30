@@ -1,0 +1,26 @@
+{% from "components/icons.njk" import icon %}
+<section class="cta-band" aria-labelledby="cta-title" data-reveal>
+  <svg class="cta-band__art" viewBox="0 0 520 320" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
+    <g fill="currentColor">
+      <rect x="40" y="230" width="56" height="90" rx="8"/>
+      <rect x="120" y="190" width="56" height="130" rx="8"/>
+      <rect x="200" y="150" width="56" height="170" rx="8"/>
+      <rect x="280" y="104" width="56" height="216" rx="8"/>
+      <rect x="360" y="60" width="56" height="260" rx="8"/>
+    </g>
+    <path d="M20 250 C 120 230, 180 190, 260 150 S 400 70, 500 30" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+  </svg>
+  <div class="cta-band__text">
+    <h2 id="cta-title">Ready to start your SIP with us?</h2>
+    <p class="cta-band__lede">Call, WhatsApp or email us, and we'll help you pick a plan that fits your goal.</p>
+  </div>
+  <div class="cta-band__actions">
+    <a class="btn btn--light" href="tel:{{ site.phones[0].tel }}">{{ icon("phone", "btn__icon") }} Call&nbsp;{{ site.phones[0].label }}</a>
+    <a class="btn btn--ghost-light" href="https://wa.me/{{ site.whatsapp.number }}?text={{ site.whatsapp.message | urlencode }}" target="_blank" rel="noopener">{{ icon("whatsapp", "btn__icon") }} WhatsApp us</a>
+    <a class="btn btn--ghost-light" href="mailto:{{ site.email }}">{{ icon("mail", "btn__icon") }} Email us</a>
+  </div>
+  <address class="cta-band__address">
+    {{ icon("map-pin") }}
+    <span>{{ site.address.line1 }}, {{ site.address.line2 }}, {{ site.address.city }} {{ site.address.pin }}. <a href="{{ site.address.mapsUrl }}" target="_blank" rel="noopener">Get directions</a></span>
+  </address>
+</section>

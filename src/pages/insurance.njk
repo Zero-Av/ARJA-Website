@@ -1,0 +1,45 @@
+---
+layout: layouts/inner-page.njk
+permalink: insurance.html
+title: Insurance
+heading: Protect what you're building
+description: "Life, health and general insurance guidance from ARJA Investments in Kanpur. Cover your family before you invest for growth."
+intro: "Insurance comes before investing. The right cover keeps a medical bill or an accident from undoing years of saving."
+---
+{% from "components/icons.njk" import icon %}
+{% from "components/cards.njk" import sectionHead %}
+
+<section class="section">
+  <div class="container">
+    <p class="notice mb-6"><span class="placeholder">[PLACEHOLDER: add your insurance registration details (IRDAI) and the insurers you work with, and confirm the products below.]</span></p>
+    <h2 class="sr-only">Kinds of insurance</h2>
+    <div class="grid grid--3" data-reveal-group>
+      <article class="info-card" data-reveal>
+        <span class="icon-tile">{{ icon("umbrella") }}</span>
+        <h3>Life insurance</h3>
+        <p>A term plan pays your family a fixed amount if something happens to you. It is the simplest and lowest-cost way to protect the people who depend on your income.</p>
+      </article>
+      <article class="info-card" data-reveal>
+        <span class="icon-tile">{{ icon("heart") }}</span>
+        <h3>Health insurance</h3>
+        <p>Covers hospital bills for you and your family, so a medical emergency doesn't drain your savings or your investments.</p>
+      </article>
+      <article class="info-card" data-reveal>
+        <span class="icon-tile">{{ icon("car") }}</span>
+        <h3>Motor and home insurance</h3>
+        <p>Covers damage to your vehicle or home, and your liability to others, against accidents, theft and natural events.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section section--alt" aria-labelledby="ins-order">
+  <div class="container split">
+    {{ sectionHead("ins-order", "A simple order to follow", "Most families are better off putting these in place in this order.") }}
+    <ol class="steps" data-reveal>
+      <li class="steps__item"><span class="steps__num">1</span><div><h3>Health cover for everyone in the family</h3><p>Hospital costs are the most common reason savings get used up.</p></div></li>
+      <li class="steps__item"><span class="steps__num">2</span><div><h3>Term life cover for every earning member</h3><p>Enough to replace your income for the years your family would need it.</p></div></li>
+      <li class="steps__item"><span class="steps__num">3</span><div><h3>Then invest for your goals</h3><p>With protection in place, your SIPs can stay invested through bad years.</p></div></li>
+    </ol>
+  </div>
+</section>

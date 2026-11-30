@@ -1,0 +1,123 @@
+/* ---- Goal card (photo, title, line, link) ----------------------------- */
+.goal-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  overflow: hidden;
+  transition: transform 240ms var(--ease-out), box-shadow 240ms var(--ease-out), border-color 240ms ease;
+}
+.goal-card__media {
+  display: grid;
+  place-items: center;
+  background: var(--green-50);
+  aspect-ratio: 13 / 8;
+  overflow: hidden;
+}
+/* Photos are small originals: shown at native size at most, never stretched. */
+.goal-card__media img {
+  width: 100%;
+  max-width: 326px;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 500ms var(--ease-out);
+}
+.goal-card__body { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-5); flex: 1; }
+.goal-card__body p { font-size: 0.9375rem; }
+.goal-card__link { margin-top: auto; padding-top: var(--space-3); }
+/* The whole card is clickable via the link's ::after; keyboard focus stays on the link. */
+.goal-card__link a::after { content: ""; position: absolute; inset: 0; border-radius: var(--r-md); }
+.goal-card:has(a:focus-visible) { box-shadow: var(--focus); }
+.goal-card__link a:focus-visible { box-shadow: none; }
+
+@media (hover: hover) and (pointer: fine) {
+  .goal-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-2); border-color: var(--line-strong); }
+  .goal-card:hover .goal-card__media img { transform: scale(1.04); }
+  .goal-card:hover .btn__icon--arrow { transform: translateX(3px); }
+}
+
+/* ---- Trust card (icon, title, text) on the dark band ------------------ */
+.trust-card {
+  padding: var(--space-5);
+  border-radius: var(--r-md);
+  background: rgb(255 255 255 / 0.06);
+  border: 1px solid rgb(255 255 255 / 0.12);
+  color: rgb(255 255 255 / 0.78);
+}
+.trust-card h3 { color: var(--white); margin-block: var(--space-4) var(--space-2); }
+.trust-card p { font-size: 0.9375rem; }
+
+/* ---- Icon tile -------------------------------------------------------- */
+.icon-tile {
+  display: inline-grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--green-100);
+  color: var(--green-700);
+  flex: none;
+}
+.icon-tile svg { width: 24px; height: 24px; }
+.icon-tile--dark { background: rgb(90 168 30 / 0.16); color: var(--green-500); }
+
+/* ---- Info card (inner pages) ------------------------------------------ */
+.info-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+.info-card p { font-size: 0.9375rem; }
+.info-card__foot { margin-top: auto; padding-top: var(--space-2); }
+
+/* ---- Article card ----------------------------------------------------- */
+.article-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  min-height: 100%;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  transition: transform 240ms var(--ease-out), box-shadow 240ms var(--ease-out);
+}
+.article-card__meta { font-size: var(--step--1); color: var(--grey-500); }
+.article-card h3 a { color: var(--black); text-decoration: none; }
+.article-card h3 a::after { content: ""; position: absolute; inset: 0; border-radius: var(--r-md); }
+.article-card h3 a:focus-visible { box-shadow: none; }
+.article-card:has(a:focus-visible) { box-shadow: var(--focus); }
+.article-card p { font-size: 0.9375rem; }
+.article-card__more { margin-top: auto; font-weight: 600; color: var(--green-700); font-size: 0.9375rem; display: inline-flex; gap: 0.4em; align-items: center; }
+@media (hover: hover) and (pointer: fine) {
+  .article-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-2); }
+  .article-card:hover .btn__icon--arrow { transform: translateX(3px); }
+}
+
+/* ---- Badges and chips ------------------------------------------------- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  padding: 0.4rem 0.8rem 0.4rem 0.6rem;
+  border-radius: var(--r-pill);
+  background: var(--green-50);
+  border: 1px solid var(--green-100);
+  color: var(--black);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.badge svg { width: 16px; height: 16px; color: var(--green-700); flex: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .goal-card, .goal-card__media img, .article-card { transition: box-shadow 200ms ease, border-color 200ms ease; }
+  .goal-card:hover, .article-card:hover { transform: none; }
+  .goal-card:hover .goal-card__media img { transform: none; }
+}

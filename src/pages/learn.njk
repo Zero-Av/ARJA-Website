@@ -1,0 +1,47 @@
+---
+layout: layouts/inner-page.njk
+permalink: learn.html
+title: Learn
+heading: Learn the basics
+description: "Plain-language guides to SIPs, mutual funds, ELSS, retirement planning, debt vs equity funds and KYC, for first-time investors."
+intro: "Short guides in plain language for first-time investors. Each one takes a few minutes to read."
+pageCss: learn
+---
+{% from "components/icons.njk" import icon %}
+
+<section class="section">
+  <div class="container learn">
+    <nav class="learn__toc" aria-labelledby="toc-title">
+      <h2 id="toc-title">Guides</h2>
+      <ol>
+        {%- for a in articles %}
+        <li><a href="#{{ a.slug }}">{{ a.title }}</a></li>
+        {%- endfor %}
+      </ol>
+    </nav>
+
+    <div class="learn__articles">
+      <p class="notice"><span class="placeholder">[PLACEHOLDER: starter articles written for your review. Edit them in src/_data/articles.json.]</span></p>
+      {%- for a in articles %}
+      <article class="learn-article" id="{{ a.slug }}" aria-labelledby="{{ a.slug }}-title">
+        <p class="article-card__meta">{{ a.minutes }} min read</p>
+        <h2 id="{{ a.slug }}-title">{{ a.title }}</h2>
+        <p class="learn-article__summary">{{ a.summary }}</p>
+        <div class="prose">
+          {%- for para in a.body %}
+          <p>{{ para }}</p>
+          {%- endfor %}
+        </div>
+        {%- if a.slug == "what-is-a-sip" %}
+        <p class="learn-article__cta"><a class="text-link" href="calculators.html#sip">Try the SIP calculator {{ icon("arrow-right", "btn__icon btn__icon--arrow") }}</a></p>
+        {%- elif a.slug == "how-much-for-retirement" %}
+        <p class="learn-article__cta"><a class="text-link" href="calculators.html#retirement">Try the retirement calculator {{ icon("arrow-right", "btn__icon btn__icon--arrow") }}</a></p>
+        {%- elif a.slug == "elss-explained" %}
+        <p class="learn-article__cta"><a class="text-link" href="calculators.html#tax">Try the tax saving calculator {{ icon("arrow-right", "btn__icon btn__icon--arrow") }}</a></p>
+        {%- endif %}
+      </article>
+      {%- endfor %}
+      <p class="calc__note">These guides are general information, not investment advice. {{ site.riskLine }}</p>
+    </div>
+  </div>
+</section>

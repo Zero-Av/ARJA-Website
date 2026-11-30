@@ -1,0 +1,22 @@
+[
+  {
+    "q": "How much do I need to start?",
+    "a": "Many schemes accept SIPs from a few hundred rupees a month. The minimum depends on the scheme, and we will tell you the exact amount for the funds you choose."
+  },
+  {
+    "q": "Do I need a demat account?",
+    "a": "No. Mutual fund units can be held without a demat account. You need a PAN, a completed KYC and a bank account."
+  },
+  {
+    "q": "Can I stop or change my SIP?",
+    "a": "Yes. You can increase, pause or stop a SIP. Some schemes, such as ELSS, have a lock-in period before you can redeem."
+  },
+  {
+    "q": "Are returns guaranteed?",
+    "a": "No. Mutual fund returns depend on the market and are not guaranteed. Past performance does not indicate future results."
+  },
+  {
+    "q": "How are you paid?",
+    "a": "As an AMFI-registered distributor we may receive commission from fund houses on regular-plan investments. See our Fees and Commission page for details."
+  }
+]

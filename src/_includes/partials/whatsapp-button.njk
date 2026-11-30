@@ -1,0 +1,5 @@
+{% from "components/icons.njk" import icon %}
+<a class="wa-float" href="https://wa.me/{{ site.whatsapp.number }}?text={{ site.whatsapp.message | urlencode }}" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp (opens in a new tab)" data-wa>
+  {{ icon("whatsapp") }}
+  <span class="wa-float__tip" aria-hidden="true">Chat with us on WhatsApp</span>
+</a>

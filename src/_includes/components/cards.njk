@@ -1,0 +1,61 @@
+{% from "components/icons.njk" import icon %}
+{% from "components/image.njk" import img %}
+
+{#- Section heading: title, optional lede. variant: "split" | "center" | "" -#}
+{% macro sectionHead(id, title, lede = "", variant = "", dark = false) -%}
+<div class="section-head{% if variant %} section-head--{{ variant }}{% endif %}" data-reveal>
+  <h2 class="section-head__title" id="{{ id }}">{{ title }}</h2>
+  {%- if lede %}
+  <p class="section-head__lede">{{ lede | safe }}</p>
+  {%- endif %}
+</div>
+{%- endmacro %}
+
+{#- Goal card: links to its calculator tab. -#}
+{% macro goalCard(goal) -%}
+<article class="goal-card" data-reveal>
+  <div class="goal-card__media">
+    {{ img(goal.image, [goal.width], "", goal.alt, goal.width, goal.height) }}
+  </div>
+  <div class="goal-card__body">
+    <h3>{{ goal.title }}</h3>
+    <p>{{ goal.text }}</p>
+    <p class="goal-card__link">
+      <a class="text-link" href="calculators.html#{{ goal.id }}">Plan this goal<span class="sr-only">: {{ goal.title }}</span> {{ icon("arrow-right", "btn__icon btn__icon--arrow") }}</a>
+    </p>
+  </div>
+</article>
+{%- endmacro %}
+
+{#- Trust card for the dark "Why invest with us" band. -#}
+{% macro trustCard(iconName, title, text) -%}
+<article class="trust-card" data-reveal>
+  <span class="icon-tile icon-tile--dark">{{ icon(iconName) }}</span>
+  <h3>{{ title }}</h3>
+  <p>{{ text | safe }}</p>
+</article>
+{%- endmacro %}
+
+{#- Testimonial, shown word for word. -#}
+{% macro testimonial(t) -%}
+<figure class="quote" data-reveal>
+  {{ icon("quote", "quote__mark") }}
+  <blockquote>
+    {%- if "[PLACEHOLDER" in t.quote %}<p><span class="placeholder">{{ t.quote }}</span></p>{% else %}<p>{{ t.quote }}</p>{% endif -%}
+  </blockquote>
+  <figcaption>
+    <span class="quote__avatar" aria-hidden="true">{{ t.name | initials }}</span>
+    <span class="quote__name">{{ t.name }}</span>
+  </figcaption>
+</figure>
+{%- endmacro %}
+
+{#- Article card: links to the article on the Learn page. -#}
+{% macro articleCard(a) -%}
+<article class="article-card" data-reveal>
+  <p class="article-card__meta">{{ a.minutes }} min read</p>
+  <h3><a href="learn.html#{{ a.slug }}">{{ a.title }}</a></h3>
+  <p>{{ a.summary }}</p>
+  <span class="article-card__more" aria-hidden="true">Read {{ icon("arrow-right", "btn__icon btn__icon--arrow") }}</span>
+</article>
+{%- endmacro %}

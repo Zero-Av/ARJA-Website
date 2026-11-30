@@ -1,0 +1,100 @@
+---
+layout: layouts/inner-page.njk
+permalink: contact.html
+title: Contact
+heading: Talk to us
+description: "Contact ARJA Investments in Kanpur by phone, WhatsApp or email, or visit our office at VIG Market, Harjinder Nagar. AMFI ARN 34180."
+intro: "Call, WhatsApp or email us, or send a message below. You can also visit our office in Kanpur."
+pageCss: contact
+pageJs: contact
+hideCta: true
+---
+{% from "components/icons.njk" import icon %}
+
+<section class="section">
+  <div class="container contact">
+    <div class="contact__details">
+      <ul class="contact-list" role="list" data-reveal-group>
+        <li class="contact-item" data-reveal>
+          <span class="icon-tile">{{ icon("phone") }}</span>
+          <div>
+            <h2>Call us</h2>
+            {%- for p in site.phones %}<p><a href="tel:{{ p.tel }}">{{ p.label }}</a></p>{% endfor %}
+          </div>
+        </li>
+        <li class="contact-item" data-reveal>
+          <span class="icon-tile">{{ icon("whatsapp") }}</span>
+          <div>
+            <h2>WhatsApp</h2>
+            <p><a href="https://wa.me/{{ site.whatsapp.number }}?text={{ site.whatsapp.message | urlencode }}" target="_blank" rel="noopener">Chat on {{ site.whatsapp.label }}</a></p>
+          </div>
+        </li>
+        <li class="contact-item" data-reveal>
+          <span class="icon-tile">{{ icon("mail") }}</span>
+          <div>
+            <h2>Email</h2>
+            <p><a href="mailto:{{ site.email }}">{{ site.email }}</a></p>
+          </div>
+        </li>
+        <li class="contact-item" data-reveal>
+          <span class="icon-tile">{{ icon("map-pin") }}</span>
+          <div>
+            <h2>Visit our office</h2>
+            <address>{{ site.address.line1 }},<br>{{ site.address.line2 }},<br>{{ site.address.city }} {{ site.address.pin }}, {{ site.address.state }}</address>
+            <p><a href="{{ site.address.mapsUrl }}" target="_blank" rel="noopener">Get directions on Google Maps</a></p>
+          </div>
+        </li>
+        <li class="contact-item" data-reveal>
+          <span class="icon-tile">{{ icon("clock") }}</span>
+          <div>
+            <h2>Office hours</h2>
+            <p>{{ site.hours }} <span class="placeholder">[PLACEHOLDER: confirm]</span></p>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="contact__form-card" data-reveal>
+      <h2 id="form-title">Send us a message</h2>
+      <p class="contact__form-lede">We'll call or email you back. Fields marked * are required.</p>
+      <form class="contact-form" name="contact" method="POST"{% if site.formAction %} action="{{ site.formAction }}"{% else %} data-netlify="true" netlify-honeypot="bot-field"{% endif %} aria-labelledby="form-title" novalidate data-contact-form>
+        <input type="hidden" name="form-name" value="contact">
+        <p class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+
+        <div class="field">
+          <label class="field__label" for="c-name">Your name *</label>
+          <input class="input" id="c-name" name="name" type="text" autocomplete="name" required aria-describedby="c-name-error">
+          <p class="field__error" id="c-name-error" data-error-for="name" hidden></p>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="c-phone">Mobile number *</label>
+          <input class="input" id="c-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required aria-describedby="c-phone-error">
+          <p class="field__error" id="c-phone-error" data-error-for="phone" hidden></p>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="c-email">Email</label>
+          <input class="input" id="c-email" name="email" type="email" autocomplete="email" aria-describedby="c-email-error">
+          <p class="field__error" id="c-email-error" data-error-for="email" hidden></p>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="c-message">How can we help?</label>
+          <textarea class="textarea" id="c-message" name="message" rows="4" placeholder="For example: I'd like to start a SIP for my child's education."></textarea>
+        </div>
+
+        <div class="field">
+          <label class="checkbox">
+            <input id="c-consent" name="consent" type="checkbox" value="yes" required aria-describedby="c-consent-error">
+            <span>I agree that {{ site.shortName }} may contact me by phone, WhatsApp or email about this enquiry. See our <a href="privacy.html">Privacy policy</a>.</span>
+          </label>
+          <p class="field__error" id="c-consent-error" data-error-for="consent" hidden></p>
+        </div>
+
+        <button class="btn btn--primary btn--lg btn--block" type="submit">Send message</button>
+        <p class="form-status" data-form-status role="status" tabindex="-1" hidden></p>
+      </form>
+    </div>
+  </div>
+</section>

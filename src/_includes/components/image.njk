@@ -1,0 +1,20 @@
+{#-
+  Responsive WebP image from the build output (src/assets/images/generated).
+  img(name, widths, sizes, alt, width, height, opts)
+    widths: the sizes build-images.js writes for this photo, e.g. [480, 720, 1024]
+    opts: { eager: true, cls: "", priority: true }
+-#}
+{% macro img(name, widths, sizes, alt, width, height, opts = {}) -%}
+<img
+  class="{{ opts.cls }}"
+  src="assets/images/{{ name }}-{{ widths | last }}.webp"
+  {%- if widths | length > 1 %}
+  srcset="{% for w in widths %}assets/images/{{ name }}-{{ w }}.webp {{ w }}w{% if not loop.last %}, {% endif %}{% endfor %}"
+  sizes="{{ sizes }}"
+  {%- endif %}
+  width="{{ width }}" height="{{ height }}"
+  alt="{{ alt }}"
+  {%- if opts.eager %} loading="eager"{% else %} loading="lazy"{% endif %}
+  {%- if opts.priority %} fetchpriority="high"{% endif %}
+  decoding="async">
+{%- endmacro %}

@@ -1,0 +1,26 @@
+---
+layout: layouts/base.njk
+---
+<section class="page-hero">
+  <div class="container">
+    <div class="page-hero__inner">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="index.html">Home</a><span aria-hidden="true">/</span><span aria-current="page">{{ crumb or title }}</span>
+      </nav>
+      <h1>{{ heading or title }}</h1>
+      {%- if intro %}
+      <p>{{ intro | safe }}</p>
+      {%- endif %}
+    </div>
+  </div>
+</section>
+
+{{ content | safe }}
+
+{%- if not hideCta %}
+<div class="section section--tight">
+  <div class="container">
+    {% include "partials/cta-band.njk" %}
+  </div>
+</div>
+{%- endif %}

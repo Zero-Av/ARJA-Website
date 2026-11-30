@@ -1,0 +1,206 @@
+/* ---- Inner page title band ------------------------------------------- */
+.page-hero {
+  position: relative;
+  overflow: hidden;
+  padding-block: clamp(3rem, 2rem + 4vw, 5rem) clamp(2.5rem, 1.8rem + 3vw, 4rem);
+  background: var(--off-white);
+  border-bottom: 1px solid var(--line);
+}
+.page-hero::before {
+  /* Faint rising-bars motif in the corner, drawn in CSS. */
+  content: "";
+  position: absolute;
+  right: max(-40px, calc((100vw - var(--container)) / 2 - 120px));
+  bottom: 0;
+  width: 360px;
+  height: 100%;
+  background:
+    linear-gradient(var(--green-100), var(--green-100)) 0 100% / 44px 28% no-repeat,
+    linear-gradient(var(--green-100), var(--green-100)) 64px 100% / 44px 46% no-repeat,
+    linear-gradient(var(--green-100), var(--green-100)) 128px 100% / 44px 64% no-repeat,
+    linear-gradient(var(--green-100), var(--green-100)) 192px 100% / 44px 82% no-repeat;
+  opacity: 0.8;
+  pointer-events: none;
+}
+.page-hero__inner { position: relative; max-width: 46rem; }
+.page-hero h1 { font-size: clamp(2rem, 1.5rem + 2vw, 3rem); }
+.page-hero p { margin-top: var(--space-4); font-size: var(--step-1); line-height: 1.55; }
+.breadcrumb { display: flex; gap: 0.5rem; font-size: var(--step--1); color: var(--grey-500); margin-bottom: var(--space-4); }
+.breadcrumb a { color: var(--grey-500); text-decoration: none; }
+.breadcrumb a:hover { color: var(--green-700); text-decoration: underline; }
+@media (max-width: 47.99rem) {
+  .page-hero::before { width: 236px; opacity: 0.55; }
+}
+
+/* ---- Closing CTA band ------------------------------------------------- */
+/* Compact band: text left and buttons right on wide screens, a slim address line beneath. */
+.cta-band {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  gap: var(--space-5);
+  align-items: center;
+  padding: clamp(1.5rem, 1.1rem + 1.6vw, 2.5rem) clamp(1.25rem, 0.8rem + 2.4vw, 3rem);
+  border-radius: var(--r-lg);
+  background: var(--green-700);
+  color: rgb(255 255 255 / 0.86);
+  isolation: isolate;
+}
+.cta-band__art {
+  position: absolute;
+  right: -1%;
+  bottom: 0;
+  width: min(30%, 300px);
+  height: 100%;
+  z-index: -1;
+  color: rgb(255 255 255 / 0.07);
+  pointer-events: none;
+}
+.cta-band h2 { color: var(--white); font-size: var(--step-2); }
+.cta-band__lede { margin-top: var(--space-2); font-size: 1rem; max-width: 46ch; }
+.cta-band__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.cta-band__address {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  padding-top: var(--space-4);
+  border-top: 1px solid rgb(255 255 255 / 0.16);
+  font-style: normal;
+  font-size: 0.875rem;
+}
+.cta-band__address svg { width: 18px; height: 18px; flex: none; margin-top: 1px; }
+.cta-band__address a { color: var(--white); }
+@media (min-width: 60rem) {
+  .cta-band { grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-7); }
+  .cta-band__address { grid-column: 1 / -1; }
+}
+/* Phones: Call on its own row, WhatsApp and Email side by side. */
+@media (max-width: 47.99rem) {
+  .cta-band__actions { display: grid; grid-template-columns: 1fr 1fr; }
+  .cta-band__actions .btn:first-child { grid-column: 1 / -1; }
+  .cta-band__actions .btn { padding-inline: 0.75rem; }
+  .cta-band__art { display: none; }
+}
+
+/* ---- Numbered steps (real sequences only) ----------------------------- */
+.steps { display: grid; gap: var(--space-4); padding: 0; list-style: none; }
+.steps__item { display: grid; grid-template-columns: auto 1fr; gap: var(--space-4); align-items: start; }
+.steps__num {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--green-700);
+  color: var(--white);
+  font-family: var(--font-head);
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+.steps__item h3 { font-size: 1.0625rem; }
+.steps__item p { font-size: 0.9375rem; margin-top: 0.15rem; }
+
+/* ---- FAQ (native details/summary) ------------------------------------- */
+.faq { border-top: 1px solid var(--line); }
+.faq details { border-bottom: 1px solid var(--line); }
+.faq summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-4);
+  padding-block: var(--space-4);
+  color: var(--black);
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+  border-radius: 4px;
+}
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary svg { width: 20px; height: 20px; flex: none; color: var(--green-700); transition: transform var(--dur-ui) var(--ease-out); }
+.faq details[open] summary svg { transform: rotate(45deg); }
+.faq details p { padding-bottom: var(--space-4); }
+
+/* ---- Fund house list -------------------------------------------------- */
+.amc-list {
+  columns: 15rem auto;
+  column-gap: var(--space-6);
+  padding: 0;
+  list-style: none;
+}
+.amc-list li {
+  break-inside: avoid;
+  padding-block: 0.6rem;
+  border-bottom: 1px solid var(--line);
+  color: var(--black);
+  font-weight: 500;
+}
+
+/* ---- Video slots ------------------------------------------------------ */
+.video-slot {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--r-md);
+  background: var(--black);
+  color: rgb(255 255 255 / 0.8);
+  overflow: hidden;
+}
+.video-slot svg { width: 56px; height: 56px; color: var(--green-500); }
+.video-slot iframe { width: 100%; height: 100%; border: 0; }
+
+/* ---- Download rows ---------------------------------------------------- */
+.file-list { display: grid; gap: var(--space-3); padding: 0; list-style: none; }
+.file-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--white);
+}
+.file-row__text { flex: 1; min-width: 0; }
+.file-row__text strong { display: block; }
+.file-row__text span { font-size: var(--step--1); color: var(--grey-500); }
+
+/* ---- Notice box ------------------------------------------------------- */
+.notice {
+  padding: var(--space-4) var(--space-5);
+  border-left: 3px solid var(--green-700);
+  background: var(--green-50);
+  border-radius: 0 var(--r-sm) var(--r-sm) 0;
+  color: var(--black);
+  font-size: 0.9375rem;
+}
+
+/* ---- Fact list (About page) ------------------------------------------ */
+.fact-list { gap: 0; padding-block: var(--space-2); }
+.fact-list > div { display: grid; gap: 0.15rem; padding-block: var(--space-3); border-bottom: 1px solid var(--line); }
+.fact-list > div:last-child { border-bottom: 0; }
+.fact-list dt { font-size: var(--step--1); color: var(--grey-500); }
+.fact-list dd { margin: 0; color: var(--black); font-weight: 600; }
+
+.video-title { font-size: var(--step-1); font-weight: 600; letter-spacing: -0.005em; }
+
+/* ---- 404 -------------------------------------------------------------- */
+.not-found { text-align: left; }
+/* Decorative only: drawn as generated content so it isn't read or contrast-checked as text. */
+.not-found__code::before { content: "404"; }
+.not-found__code {
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: clamp(5rem, 3rem + 10vw, 10rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--green-100);
+}
+.not-found h1 { margin-top: var(--space-4); font-size: var(--step-3); }
+.not-found__lede { margin-top: var(--space-4); font-size: var(--step-1); }
+.not-found__actions { margin-top: var(--space-6); gap: var(--space-4); }
+
+/* ---- Split media block (text beside image) ---------------------------- */
+.split { display: grid; gap: var(--space-7); align-items: center; }
+@media (min-width: 60rem) {
+  .split { grid-template-columns: 1fr 1fr; }
+  .split--reverse > :first-child { order: 2; }
+}

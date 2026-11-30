@@ -1,0 +1,88 @@
+{
+  "_note": "Default values for the calculators. These are assumptions, not predictions. Change a number and rebuild.",
+
+  "sip": { "amount": 5000, "rate": 12, "years": 10, "inflation": 6 },
+  "lumpsum": { "amount": 100000, "rate": 12, "years": 10, "inflation": 6 },
+
+  "education": { "cost": 1500000, "years": 12, "inflation": 8, "rate": 12 },
+  "marriage": { "cost": 1500000, "years": 18, "inflation": 6, "rate": 12 },
+
+  "retirement": {
+    "age": 30,
+    "retireAge": 60,
+    "lifeExpectancy": 85,
+    "expense": 40000,
+    "inflation": 6,
+    "rate": 12,
+    "postRate": 7
+  },
+
+  "tax": {
+    "amount": 150000,
+    "slab": 30,
+    "limit": 150000,
+    "cess": 4,
+    "slabs": [5, 20, 30],
+    "_slabsNote": "Old tax regime slab rates. The deduction is not available under the new regime.",
+    "ruleNote": "Deduction for ELSS and other eligible investments is available only under the old tax regime, up to the limit shown (the former Section 80C limit of ₹1,50,000). Health and education cess of 4% is included. The new tax regime does not allow this deduction.",
+    "ruleCheckedOn": "2026-11-29",
+    "_confirm": "[PLACEHOLDER] Ask your tax advisor to confirm the limit and wording before launch."
+  },
+
+  "incomeTax": {
+    "salary": 1500000,
+    "otherIncome": 0,
+    "age": 0,
+    "c80": 150000,
+    "d80": 25000,
+    "hra": 0,
+    "homeLoan": 0,
+    "nps": 0,
+    "otherDeductions": 0,
+    "rulesFor": "Rates and limits from Budget 2025 (financial year 2025-26), assumed unchanged for the current year.",
+    "_confirm": "[PLACEHOLDER] Ask your tax advisor to confirm every rate and limit below before launch, and after each Budget.",
+    "rules": {
+      "cess": 4,
+      "surcharge": [[5000000, 0.10], [10000000, 0.15], [20000000, 0.25], [50000000, 0.37]],
+      "surchargeCapNew": 0.25,
+      "caps": { "c80": 150000, "d80": 100000, "homeLoan": 200000, "nps": 50000 },
+      "old": {
+        "standardDeduction": 50000,
+        "rebateLimit": 500000,
+        "rebateMax": 12500,
+        "marginalRelief": false,
+        "slabs": {
+          "below60": [[250000, 0], [500000, 0.05], [1000000, 0.2], [null, 0.3]],
+          "senior": [[300000, 0], [500000, 0.05], [1000000, 0.2], [null, 0.3]],
+          "superSenior": [[500000, 0], [1000000, 0.2], [null, 0.3]]
+        }
+      },
+      "new": {
+        "standardDeduction": 75000,
+        "rebateLimit": 1200000,
+        "rebateMax": 60000,
+        "marginalRelief": true,
+        "slabs": {
+          "below60": [[400000, 0], [800000, 0.05], [1200000, 0.1], [1600000, 0.15], [2000000, 0.2], [2400000, 0.25], [null, 0.3]]
+        }
+      }
+    }
+  },
+
+  "limits": {
+    "amount": { "min": 500, "max": 1000000, "step": 500 },
+    "lumpsum": { "min": 5000, "max": 10000000, "step": 5000 },
+    "cost": { "min": 100000, "max": 50000000, "step": 50000 },
+    "expense": { "min": 5000, "max": 500000, "step": 1000 },
+    "rate": { "min": 1, "max": 30, "step": 0.5 },
+    "inflation": { "min": 1, "max": 15, "step": 0.5 },
+    "years": { "min": 1, "max": 40, "step": 1 },
+    "goalYears": { "min": 1, "max": 30, "step": 1 },
+    "age": { "min": 18, "max": 70, "step": 1 },
+    "retireAge": { "min": 40, "max": 75, "step": 1 },
+    "lifeExpectancy": { "min": 60, "max": 100, "step": 1 },
+    "taxAmount": { "min": 500, "max": 300000, "step": 500 },
+    "income": { "min": 0, "max": 1000000000, "step": 10000 },
+    "deduction": { "min": 0, "max": 100000000, "step": 5000 }
+  }
+}

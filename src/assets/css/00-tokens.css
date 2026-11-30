@@ -1,0 +1,75 @@
+/* Design tokens. Every colour, size and curve used on the site starts here. */
+:root {
+  /* Brand colour: white, one green (from the logo), black. */
+  --green-800: #163E00; /* button hover / pressed */
+  --green-700: #205800; /* brand: buttons, links, icons; matches the logo (white text on it: 8.5:1) */
+  --green-500: #5AA81E; /* chart lines, accents on dark */
+  --green-100: #EAF3E0; /* soft tints, icon backgrounds */
+  --green-50: #F3F8EE;
+  --white: #FFFFFF;
+  --off-white: #F6F8F4; /* alternate bands */
+  --black: #0A0A0A;     /* headlines, footer */
+  --grey-600: #4A4F47;  /* body text */
+  --grey-500: #6B7067;  /* secondary text (4.9:1 on white) */
+  --line: #E1E7DB;      /* hairlines and borders, a green-leaning grey */
+  --line-strong: #C9D3C0;
+
+  /* Type */
+  --font-head: "Poppins", "Poppins Fallback", system-ui, sans-serif;
+  --font-body: "Inter", "Inter Fallback", system-ui, sans-serif;
+
+  /* Type scale (classic typographic scale, fluid between 360 and 1440 px) */
+  --step--1: 0.875rem;                                   /* 14 */
+  --step-0: clamp(1rem, 0.96rem + 0.19vw, 1.0625rem);    /* 16 -> 17 */
+  --step-1: clamp(1.125rem, 1.08rem + 0.21vw, 1.3125rem);/* 18 -> 21 */
+  --step-2: clamp(1.3125rem, 1.2rem + 0.5vw, 1.5rem);    /* 21 -> 24 */
+  --step-3: clamp(1.625rem, 1.35rem + 1.2vw, 2.25rem);   /* 26 -> 36 */
+  --step-4: clamp(2.125rem, 1.6rem + 2.3vw, 3.5rem);     /* 34 -> 56 */
+
+  /* Spacing */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
+  --section-y: clamp(4rem, 2.8rem + 5.4vw, 7rem);
+  --gutter: clamp(1rem, 0.6rem + 1.8vw, 2rem);
+  --container: 75rem; /* 1200 px */
+
+  /* Shape: radius grows with the size of the surface */
+  --r-sm: 8px;    /* inputs, chips */
+  --r-md: 14px;   /* cards */
+  --r-lg: 24px;   /* feature panels, hero frame */
+  --r-pill: 999px;
+
+  /* Depth: shadows tinted toward the brand green, never flat grey */
+  --shadow-1: 0 1px 2px rgb(16 40 2 / 0.06), 0 2px 8px rgb(16 40 2 / 0.05);
+  --shadow-2: 0 2px 4px rgb(16 40 2 / 0.05), 0 12px 32px -8px rgb(16 40 2 / 0.14);
+  --shadow-3: 0 4px 8px rgb(16 40 2 / 0.06), 0 24px 56px -12px rgb(16 40 2 / 0.22);
+  --glow: 0 8px 24px -6px rgb(32 88 0 / 0.45);
+  --focus-glow: rgb(32 88 0 / 0.22); /* soft ring around focused inputs */
+
+  /* Chart colours: checked for colour-blind separation with the dataviz validator.
+     The gains green is a touch lighter than the brand green, which is too dark for chart bars. */
+  --chart-invested: #8DBF65;
+  --chart-gains: #246600;
+
+  /* Motion: one ease-out family for the whole site */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-press: 160ms;
+  --dur-ui: 200ms;
+  --dur-reveal: 640ms;
+
+  --header-h: 72px;
+  --focus: 0 0 0 3px var(--white), 0 0 0 5px var(--green-700);
+}
+
+@media (max-width: 47.99rem) {
+  :root { --header-h: 64px; }
+}

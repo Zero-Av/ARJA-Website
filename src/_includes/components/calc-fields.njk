@@ -1,0 +1,55 @@
+{#-
+  Calculator building blocks.
+  rangeField(id, key, label, value, kind, limits, opts)
+    kind: "inr" (₹ amounts), "pct" (percent), "int" (years, ages)
+    limits: { min, max, step }
+    opts: { suffix, stepper, noSlider, stacked, noStepper }
+      noSlider: just the number box with − / + (compact, label beside it)
+      stacked:  label above a full-width − / + box, no slider; place several in a .field-row
+-#}
+{% from "components/icons.njk" import icon %}
+{% macro rangeField(id, key, label, value, kind, limits, opts = {}) -%}
+{%- set boxValue = (value | inr) if kind == "inr" else value -%}
+{#- The number box is as wide as its value, so a ₹ or % sits right beside the number. -#}
+{%- set width = ([(boxValue | string | length), 2] | sort | last) + 0.5 + "ch" -%}
+{%- if opts.stacked %}{% set opts = { suffix: opts.suffix, stepper: not opts.noStepper, noSlider: true, stacked: true } %}{% endif -%}
+<div class="range-field{% if opts.noSlider %} range-field--compact{% endif %}{% if opts.stacked %} range-field--stacked{% endif %}" data-field="{{ key }}" data-kind="{{ kind }}" data-min="{{ limits.min }}" data-max="{{ limits.max }}">
+  <div class="range-field__head">
+    <label class="range-field__label" id="{{ id }}-label" for="{{ id }}">{{ label }}</label>
+    <div class="range-field__box">
+      {%- if opts.stepper %}<button class="range-field__step" type="button" data-step="-{{ limits.step }}" aria-label="Decrease {{ label | lower }}">&minus;</button>{% endif %}
+      {%- if kind == "inr" %}<span class="range-field__affix" aria-hidden="true">₹</span>{% endif %}
+      <input class="range-field__input" id="{{ id }}" data-box type="text" inputmode="{{ 'decimal' if kind == 'pct' else 'numeric' }}" value="{{ boxValue }}" autocomplete="off" spellcheck="false" style="--w: {{ width }}">
+      {%- if kind == "pct" %}<span class="range-field__affix" aria-hidden="true">%</span>{% endif %}
+      {%- if opts.suffix %}<span class="range-field__affix" aria-hidden="true">{{ opts.suffix }}</span>{% endif %}
+      {%- if opts.stepper %}<button class="range-field__step" type="button" data-step="{{ limits.step }}" aria-label="Increase {{ label | lower }}">+</button>{% endif %}
+    </div>
+  </div>
+  {%- if not opts.noSlider %}
+  <input class="range" type="range" min="{{ limits.min }}" max="{{ limits.max }}" step="{{ limits.step }}" value="{{ value }}" aria-labelledby="{{ id }}-label">
+  <div class="range-field__scale" aria-hidden="true">
+    <span>{{ (limits.min | inrCompact) if kind == "inr" else (limits.min ~ ("%" if kind == "pct" else "")) }}</span>
+    <span>{{ (limits.max | inrCompact) if kind == "inr" else (limits.max ~ ("%" if kind == "pct" else "")) }}</span>
+  </div>
+  {%- endif %}
+</div>
+{%- endmacro %}
+
+{#-
+  The year-by-year table: the accessible, exact view of the chart. A panel that opens downward.
+  opts: { cls, id, real, hidden }   real: adds the "In today's money" column
+-#}
+{% macro chartTable(valueLabel = "Estimated value", opts = {}) -%}
+<details class="calc__table{% if opts.cls %} {{ opts.cls }}{% endif %}"{% if opts.id %} id="{{ opts.id }}"{% endif %} data-table{% if opts.hidden %} hidden{% endif %}>
+  <summary>
+    <span class="calc__table-title">{{ icon("calendar") }}See the year-by-year table</span>
+    {{ icon("chevron-down", "calc__table-chevron") }}
+  </summary>
+  <div class="calc__table-wrap">
+    <table>
+      <thead><tr><th scope="col">Year</th><th scope="col">Amount invested</th><th scope="col">Estimated gains</th><th scope="col">{{ valueLabel }}</th>{% if opts.real %}<th scope="col">In today's money</th>{% endif %}</tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</details>
+{%- endmacro %}

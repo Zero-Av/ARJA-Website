@@ -1,0 +1,53 @@
+{
+  "name": "ARJA Investments Services Pvt. Ltd.",
+  "shortName": "ARJA Investments",
+  "tagline": "AMFI-registered mutual fund distributor in Kanpur",
+  "url": "",
+  "_urlNote": "[PLACEHOLDER] Set to the live domain, e.g. https://www.yourdomain.in (no trailing slash). Enables canonical links and sitemap.xml.",
+
+  "aum": {
+    "crore": 400.12,
+    "asOn": "2026-11-30",
+    "_note": "Total assets under management in crore, shown on the home page. Add the date it was measured as YYYY-MM-DD in asOn (e.g. 2026-10-31) and the page shows 'as on 31 October 2026'."
+  },
+
+  "arn": "34180",
+  "arnRegistered": "2005-12-16",
+  "arnValidTill": "2028-12-15",
+
+  "address": {
+    "line1": "230, VIG Market, 1st Floor",
+    "line2": "Harjinder Nagar Chauraha",
+    "city": "Kanpur",
+    "state": "Uttar Pradesh",
+    "pin": "208007",
+    "country": "IN",
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=230+VIG+Market+Harjinder+Nagar+Kanpur+208007"
+  },
+
+  "phones": [
+    { "label": "+91 90260 68150", "tel": "+919026068150" },
+    { "label": "+91 94150 41212", "tel": "+919415041212" }
+  ],
+  "email": "arjfinancial@gmail.com",
+  "hours": "Monday to Saturday, 10 am to 6 pm",
+  "_hoursNote": "[PLACEHOLDER] Confirm office hours.",
+
+  "whatsapp": {
+    "number": "919026068150",
+    "label": "+91 90260 68150",
+    "message": "Hello ARJA Investments, I'd like to know more about investing in mutual funds."
+  },
+
+  "signInUrl": "#sign-in-url-placeholder",
+  "getStartedUrl": "#get-started-url-placeholder",
+  "playStoreUrl": "#play-store-url-placeholder",
+  "appStoreUrl": "#app-store-url-placeholder",
+  "_linksNote": "[PLACEHOLDER] Replace the four URLs above with your transaction platform and app store links.",
+
+  "formAction": "",
+  "_formNote": "Leave empty when hosting on Netlify (Netlify Forms picks the form up automatically). For Formspree, paste your form endpoint, e.g. https://formspree.io/f/xxxxxxx.",
+
+  "riskLine": "Mutual fund investments are subject to market risks. Read all scheme-related documents carefully.",
+  "calcLine": "Illustrative only. Returns are not guaranteed. Mutual fund investments are subject to market risks."
+}

@@ -1,0 +1,27 @@
+/* Learn page: guide list on the side, articles in a readable column. */
+.learn { display: grid; gap: var(--space-7); align-items: start; }
+@media (min-width: 60rem) {
+  .learn { grid-template-columns: 15rem minmax(0, 1fr); gap: clamp(3rem, 6vw, 6rem); }
+  .learn__toc { position: sticky; top: calc(var(--header-h) + 1.5rem); }
+}
+.learn__toc h2 { font-size: 1rem; margin-bottom: var(--space-3); }
+.learn__toc ol { display: grid; gap: 0.15rem; padding: 0; list-style: none; border-left: 2px solid var(--line); }
+.learn__toc a {
+  display: block;
+  padding: 0.45rem 0 0.45rem 1rem;
+  margin-left: -2px;
+  border-left: 2px solid transparent;
+  color: var(--grey-600);
+  text-decoration: none;
+  font-size: 0.9375rem;
+  transition: color var(--dur-ui) ease, border-color var(--dur-ui) ease;
+}
+.learn__toc a:hover { color: var(--green-700); border-left-color: var(--green-700); }
+
+.learn__articles { display: grid; gap: var(--space-8); max-width: 44rem; }
+.learn-article { scroll-margin-top: calc(var(--header-h) + 1.5rem); }
+.learn-article + .learn-article { padding-top: var(--space-8); border-top: 1px solid var(--line); }
+.learn-article h2 { margin-top: var(--space-2); }
+.learn-article__summary { margin-top: var(--space-3); font-size: var(--step-1); color: var(--black); }
+.learn-article .prose { margin-top: var(--space-5); }
+.learn-article__cta { margin-top: var(--space-5); }

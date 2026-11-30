@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en-IN" class="no-js">
+<head>
+{% include "partials/head.njk" %}
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+{% include "partials/header.njk" %}
+<main id="main" tabindex="-1">
+{{ content | safe }}
+</main>
+{% include "partials/footer.njk" %}
+{% include "partials/whatsapp-button.njk" %}
+<script src="assets/js/main.js" defer></script>
+{%- if pageJs %}
+<script src="assets/js/{{ pageJs }}.js" defer></script>
+{%- endif %}
+</body>
+</html>

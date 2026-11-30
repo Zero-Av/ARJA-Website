@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Add the full sitemap address once the live domain is set in src/_data/site.json:
+# Sitemap: https://www.yourdomain.in/sitemap.xml

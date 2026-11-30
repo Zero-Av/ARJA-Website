@@ -1,0 +1,33 @@
+---
+layout: layouts/inner-page.njk
+permalink: downloads.html
+title: Downloads
+heading: Forms and downloads
+description: "Download mutual fund forms from ARJA Investments: KYC, SIP registration, nomination and change request forms."
+intro: "The forms you're most likely to need. Not sure which one? Call or WhatsApp us and we'll help you fill it in."
+---
+{% from "components/icons.njk" import icon %}
+{%- set files = [
+  ["KYC application form (individual)", "For your first mutual fund investment"],
+  ["Common application form", "To invest in a new scheme"],
+  ["SIP registration and bank mandate form", "To start a SIP by auto-debit"],
+  ["Nomination form", "To add or change a nominee"],
+  ["Change of bank details form", "To update the bank account linked to your folio"],
+  ["Redemption request form", "To withdraw from a scheme"]
+] %}
+
+<section class="section">
+  <div class="container">
+    <p class="notice mb-6"><span class="placeholder">[PLACEHOLDER: upload the PDF forms to src/assets/downloads and link each one below.]</span></p>
+    <ul class="file-list" data-reveal-group>
+      {%- for f in files %}
+      <li class="file-row" data-reveal>
+        <span class="icon-tile">{{ icon("file") }}</span>
+        <span class="file-row__text"><strong>{{ f[0] }}</strong><span>{{ f[1] }}</span></span>
+        <a class="btn btn--secondary btn--sm" href="#" aria-disabled="true">{{ icon("download", "btn__icon") }} Download<span class="sr-only"> {{ f[0] }}</span></a>
+      </li>
+      {%- endfor %}
+    </ul>
+    <p class="calc__note mt-5">Scheme-specific forms are also available on each fund house's website.</p>
+  </div>
+</section>

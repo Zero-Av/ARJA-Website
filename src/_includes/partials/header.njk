@@ -1,0 +1,79 @@
+{% from "components/icons.njk" import icon %}
+{%- set inMore = nav.more | anyCurrent(page.url) %}
+<div class="topbar">
+  <div class="container topbar__inner">
+    <p class="topbar__reg">
+      <span>AMFI-registered<span class="topbar__long"> Mutual Fund</span> Distributor, <strong>ARN {{ site.arn }}</strong></span>
+      <span class="topbar__long">Registered {{ site.arnRegistered | dmy }}, valid till {{ site.arnValidTill | dmy }}</span>
+    </p>
+    <div class="topbar__contact">
+      <a href="tel:{{ site.phones[0].tel }}">{{ site.phones[0].label }}</a>
+      <a href="mailto:{{ site.email }}">{{ site.email }}</a>
+    </div>
+  </div>
+</div>
+
+<header class="site-header{% if headerOverHero %} site-header--over-hero{% endif %}" data-header>
+  <div class="container site-header__inner">
+    <a class="brand" href="index.html" aria-label="{{ site.shortName }}, home">
+      <img src="{{ logo.header }}" alt="{{ site.shortName }}" width="{{ (48 * logo.ratio) | round }}" height="48">
+    </a>
+
+    <nav class="nav" aria-label="Main">
+      <ul class="nav__list" role="list">
+        {%- for item in nav.main %}
+        <li><a class="nav__link" href="{{ item.href }}"{% if item.href | isCurrent(page.url) %} aria-current="page"{% endif %}>{{ item.label }}</a></li>
+        {%- endfor %}
+        <li class="nav__dropdown" data-dropdown>
+          <button class="nav__link nav__more{% if inMore %} is-current{% endif %}" type="button" aria-expanded="false" aria-controls="more-menu" data-dropdown-toggle>
+            More {{ icon("chevron-down", "nav__chevron") }}
+          </button>
+          <div class="nav__menu" id="more-menu" data-dropdown-menu>
+            <ul role="list">
+              {%- for item in nav.more %}
+              <li><a href="{{ item.href }}"{% if item.href | isCurrent(page.url) %} aria-current="page"{% endif %}>{{ item.label }}</a></li>
+              {%- endfor %}
+            </ul>
+          </div>
+        </li>
+        <li><a class="nav__link" href="{{ nav.contact.href }}"{% if nav.contact.href | isCurrent(page.url) %} aria-current="page"{% endif %}>{{ nav.contact.label }}</a></li>
+      </ul>
+    </nav>
+
+    <div class="header-actions">
+      <a class="btn btn--primary btn--sm" href="{{ site.signInUrl }}">Sign in</a>
+    </div>
+
+    <button class="menu-toggle" type="button" aria-label="Open menu" aria-controls="drawer" aria-expanded="false" data-menu-open>
+      {{ icon("menu") }}
+    </button>
+  </div>
+</header>
+
+<dialog class="drawer" id="drawer" aria-labelledby="drawer-title" data-drawer>
+  <div class="drawer__inner">
+    <h2 class="sr-only" id="drawer-title">Menu</h2>
+    <div class="drawer__head">
+      <img src="{{ logo.header }}" alt="" width="{{ (36 * logo.ratio) | round }}" height="36">
+      <button class="drawer__close" type="button" aria-label="Close menu" data-menu-close>{{ icon("close") }}</button>
+    </div>
+    <nav aria-label="Mobile">
+      <div class="drawer__group">
+        {%- for item in nav.main %}
+        <a class="drawer__link" href="{{ item.href }}"{% if item.href | isCurrent(page.url) %} aria-current="page"{% endif %}>{{ item.label }}</a>
+        {%- endfor %}
+        <a class="drawer__link" href="{{ nav.contact.href }}"{% if nav.contact.href | isCurrent(page.url) %} aria-current="page"{% endif %}>{{ nav.contact.label }}</a>
+      </div>
+      <div class="drawer__group">
+        <p class="drawer__label">More</p>
+        {%- for item in nav.more %}
+        <a class="drawer__link" href="{{ item.href }}"{% if item.href | isCurrent(page.url) %} aria-current="page"{% endif %}>{{ item.label }}</a>
+        {%- endfor %}
+      </div>
+    </nav>
+    <div class="drawer__actions">
+      <a class="btn btn--primary btn--block" href="{{ site.signInUrl }}">Sign in</a>
+      <a class="btn btn--secondary btn--block" href="tel:{{ site.phones[0].tel }}">{{ icon("phone", "btn__icon") }} Call&nbsp;{{ site.phones[0].label }}</a>
+    </div>
+  </div>
+</dialog>

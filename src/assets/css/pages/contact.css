@@ -1,0 +1,22 @@
+/* Contact page: details on the left, the form in a card on the right. */
+.contact { display: grid; gap: var(--space-7); align-items: start; }
+@media (min-width: 60rem) {
+  .contact { grid-template-columns: 0.9fr 1.1fr; gap: clamp(3rem, 6vw, 6rem); }
+}
+
+.contact-list { display: grid; gap: var(--space-5); padding: 0; list-style: none; }
+.contact-item { display: flex; gap: var(--space-4); align-items: flex-start; }
+.contact-item h2 { font-size: 1.0625rem; margin-bottom: 0.2rem; }
+.contact-item p, .contact-item address { font-style: normal; }
+.contact-item a { font-weight: 500; }
+
+.contact__form-card {
+  padding: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--white);
+  box-shadow: var(--shadow-2);
+}
+.contact__form-card h2 { font-size: var(--step-2); }
+.contact__form-lede { margin-top: var(--space-2); margin-bottom: var(--space-5); font-size: 0.9375rem; }
+.contact-form { display: grid; gap: var(--space-5); }

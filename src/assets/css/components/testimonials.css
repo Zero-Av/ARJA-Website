@@ -1,0 +1,61 @@
+/* Three testimonials: a row on wide screens, a swipeable strip on phones. */
+.quotes {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: min(85%, 22rem);
+  gap: var(--space-4);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--gutter);
+  padding-inline: var(--gutter);
+  margin-inline: calc(var(--gutter) * -1);
+  padding-bottom: var(--space-3);
+  scrollbar-width: none;
+}
+.quotes::-webkit-scrollbar { display: none; }
+@media (min-width: 60rem) {
+  .quotes {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, 1fr);
+    overflow: visible;
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+}
+
+.quote {
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-6) var(--space-5) var(--space-5);
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+.quote__mark { width: 32px; height: 32px; color: var(--green-700); }
+.quote blockquote { color: var(--black); font-size: 1.0625rem; line-height: 1.6; }
+.quote figcaption { margin-top: auto; display: flex; align-items: center; gap: var(--space-3); }
+.quote__avatar {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--green-700);
+  color: var(--white);
+  font-family: var(--font-head);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  flex: none;
+}
+.quote__name { color: var(--black); font-weight: 600; }
+.quotes-note { margin-top: var(--space-5); font-size: var(--step--1); color: var(--grey-500); }
+
+.quotes-dots { display: flex; justify-content: center; gap: var(--space-2); margin-top: var(--space-4); }
+.quotes-dots span { width: 8px; height: 8px; border-radius: 50%; background: var(--line-strong); transition: background-color 200ms ease, width 200ms var(--ease-out); }
+.quotes-dots span.is-active { background: var(--green-700); width: 20px; border-radius: 4px; }
+@media (min-width: 60rem) {
+  .quotes-dots { display: none; }
+}

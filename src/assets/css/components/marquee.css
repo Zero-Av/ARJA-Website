@@ -1,0 +1,40 @@
+/* AMC strip: a slow, linear marquee that pauses on hover or focus. */
+.marquee {
+  position: relative;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.marquee__track {
+  display: flex;
+  width: max-content;
+  animation: marquee var(--marquee-duration, 90s) linear infinite;
+}
+.marquee:hover .marquee__track,
+.marquee:focus-within .marquee__track,
+.marquee.is-paused .marquee__track { animation-play-state: paused; }
+.marquee__list { display: flex; gap: var(--space-3); padding-right: var(--space-3); }
+.marquee__item {
+  display: inline-flex;
+  align-items: center;
+  height: 48px;
+  padding-inline: 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--white);
+  color: var(--black);
+  font-weight: 500;
+  font-size: 0.9375rem;
+  white-space: nowrap;
+}
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+
+/* Reduced motion: no scrolling; the names wrap into a tidy block instead. */
+@media (prefers-reduced-motion: reduce) {
+  .marquee { -webkit-mask-image: none; mask-image: none; }
+  .marquee__track { animation: none; width: auto; }
+  .marquee__list { flex-wrap: wrap; justify-content: center; }
+  .marquee__list[aria-hidden="true"] { display: none; }
+}

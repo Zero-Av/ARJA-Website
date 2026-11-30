@@ -1,0 +1,29 @@
+{
+  "name": "arja-website",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Static website for ARJA Investments Services Pvt. Ltd. (AMFI-registered mutual fund distributor, ARN 34180).",
+  "type": "module",
+  "scripts": {
+    "images": "node scripts/build-images.js",
+    "fonts": "node scripts/copy-fonts.js",
+    "logo": "node scripts/build-logo.js",
+    "prebuild": "npm run fonts && npm run logo && npm run images",
+    "build": "eleventy",
+    "dev": "npm run fonts && npm run logo && npm run images && eleventy --serve --port=8080",
+    "test": "node --test \"tests/*.test.js\"",
+    "check": "npm run build && npm test && html-validate \"dist/**/*.html\"",
+    "audit": "node scripts/audit.js"
+  },
+  "devDependencies": {
+    "@11ty/eleventy": "^3.0.0",
+    "@fontsource/inter": "^5.1.0",
+    "@fontsource/poppins": "^5.1.0",
+    "chrome-launcher": "^1.2.3",
+    "esbuild": "^0.24.0",
+    "html-validate": "^8.24.0",
+    "lighthouse": "^12.8.2",
+    "lightningcss": "^1.28.0",
+    "sharp": "^0.33.5"
+  }
+}

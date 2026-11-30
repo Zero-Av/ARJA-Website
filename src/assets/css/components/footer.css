@@ -1,0 +1,59 @@
+.site-footer {
+  background: var(--black);
+  color: rgb(255 255 255 / 0.72);
+  font-size: 0.9375rem;
+  padding-top: clamp(3.5rem, 2.5rem + 4vw, 5.5rem);
+  padding-bottom: calc(var(--space-6) + env(safe-area-inset-bottom));
+}
+.site-footer a { color: rgb(255 255 255 / 0.82); text-decoration: none; }
+.site-footer a:hover { color: var(--white); text-decoration: underline; }
+.site-footer h2 {
+  color: var(--white);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  margin-bottom: var(--space-4);
+}
+
+.footer-grid {
+  display: grid;
+  gap: var(--space-7) var(--space-6);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+}
+.footer-brand { grid-column: 1 / -1; max-width: 26rem; }
+.footer-brand img { height: 48px; width: auto; margin-bottom: var(--space-4); }
+.footer-brand p { color: rgb(255 255 255 / 0.72); }
+@media (min-width: 60rem) {
+  .footer-grid { grid-template-columns: 1.6fr repeat(4, 1fr); }
+  .footer-brand { grid-column: auto; }
+}
+
+.footer-list { display: grid; gap: 0.6rem; }
+.footer-contact { display: grid; gap: 0.75rem; font-style: normal; }
+
+.footer-reg {
+  margin-top: var(--space-7);
+  padding-top: var(--space-6);
+  border-top: 1px solid rgb(255 255 255 / 0.14);
+  display: grid;
+  gap: var(--space-4);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+.footer-reg__facts { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); color: var(--white); }
+.footer-reg__facts span { display: inline-flex; gap: 0.4em; }
+.footer-reg__facts b { font-weight: 600; color: var(--green-500); }
+.footer-reg p { max-width: 90ch; color: rgb(255 255 255 / 0.62); }
+/* Links inside running text are underlined, so they don't rely on colour alone. */
+.footer-reg p a { text-decoration: underline; text-underline-offset: 0.2em; }
+.footer-reg .footer-risk { color: var(--white); font-weight: 500; }
+
+.footer-bottom {
+  margin-top: var(--space-5);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: 0.8125rem;
+  color: rgb(255 255 255 / 0.55);
+}

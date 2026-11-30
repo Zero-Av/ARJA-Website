@@ -1,0 +1,37 @@
+---
+layout: layouts/inner-page.njk
+permalink: about.html
+title: About us
+heading: About ARJA Investments
+description: "ARJA Investments Services Pvt. Ltd. is an AMFI-registered mutual fund distributor (ARN 34180) in Kanpur, registered since 16 December 2005."
+intro: "An AMFI-registered mutual fund distributor in Kanpur, helping families plan and invest since 2005."
+---
+{% from "components/icons.njk" import icon %}
+{% from "components/cards.njk" import sectionHead %}
+
+<section class="section">
+  <div class="container split">
+    <div class="prose" data-reveal>
+      <h2>Who we are</h2>
+      <p>{{ site.name }} is an AMFI-registered mutual fund distributor (ARN {{ site.arn }}) based in {{ site.address.city }}, registered since {{ site.arnRegistered | longDate }}.</p>
+      <p><span class="placeholder">[PLACEHOLDER: our story, the team, our values, and the number of families we serve.]</span></p>
+    </div>
+    <dl class="info-card fact-list" data-reveal>
+      <div><dt>AMFI registration (ARN)</dt><dd>{{ site.arn }}</dd></div>
+      <div><dt>Registered on</dt><dd>{{ site.arnRegistered | longDate }}</dd></div>
+      <div><dt>Valid till</dt><dd>{{ site.arnValidTill | longDate }}</dd></div>
+      <div><dt>Office</dt><dd>{{ site.address.line1 }}, {{ site.address.line2 }}, {{ site.address.city }} {{ site.address.pin }}</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="section section--alt" aria-labelledby="how-we-work">
+  <div class="container">
+    {{ sectionHead("how-we-work", "How we work", '<span class="placeholder">[PLACEHOLDER: review these principles]</span>', "split") }}
+    <div class="grid grid--3" data-reveal-group>
+      <article class="info-card" data-reveal><span class="icon-tile">{{ icon("target") }}</span><h3>Goals first</h3><p>We start with what the money is for and when you need it, then look at funds.</p></article>
+      <article class="info-card" data-reveal><span class="icon-tile">{{ icon("users") }}</span><h3>Plain language</h3><p>No jargon. If something isn't clear, we explain it until it is.</p></article>
+      <article class="info-card" data-reveal><span class="icon-tile">{{ icon("shield-check") }}</span><h3>Open about costs</h3><p>We tell you how we're paid. See our <a href="fees-and-commission.html">Fees and Commission</a> page.</p></article>
+    </div>
+  </div>
+</section>

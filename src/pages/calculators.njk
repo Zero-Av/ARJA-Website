@@ -1,0 +1,290 @@
+---
+layout: layouts/base.njk
+permalink: calculators.html
+title: Calculators
+description: "Free SIP, lump sum, kids education, kids marriage, retirement and tax saving calculators. Plan your investments with figures adjusted for inflation."
+pageCss: calculators
+pageJs: calculators
+---
+{% from "components/icons.njk" import icon %}
+{% from "components/image.njk" import img %}
+{% from "components/calc-fields.njk" import rangeField, chartTable %}
+{% set c = calculators %}
+{% set L = calculators.limits %}
+
+<section class="calc-hero" aria-labelledby="calc-title">
+  {{ img("calculators-hero", [960, 1600], "100vw", "", 1824, 554, { eager: true, cls: "calc-hero__img" }) }}
+  <div class="container calc-hero__inner">
+    <div class="calc-hero__copy">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span aria-current="page">Calculators</span></nav>
+      <h1 id="calc-title">Plan with numbers, not guesses</h1>
+      <p>Seven free calculators for the goals families plan for most, and your income tax. Change any figure and the results update as you go.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section calc-page" id="calculator-tabs" aria-label="Calculators">
+  <div class="container">
+    <div class="calc-tabs" role="tablist" aria-label="Choose a calculator" data-tabs>
+      {%- set tabs = [
+        ["sip", "SIP", "calendar"],
+        ["lumpsum", "Lump sum", "rupee"],
+        ["education", "Kids education", "book"],
+        ["marriage", "Kids marriage", "heart"],
+        ["retirement", "Retirement", "umbrella"],
+        ["tax", "Tax saving", "percent"],
+        ["income-tax", "Income tax", "file"]
+      ] %}
+      {%- for t in tabs %}
+      <button class="calc-tab" type="button" role="tab" id="tab-{{ t[0] }}" data-slug="{{ t[0] }}" aria-controls="panel-{{ t[0] }}" aria-selected="{{ 'true' if loop.first else 'false' }}"{% if not loop.first %} tabindex="-1"{% endif %}>
+        {{ icon(t[2]) }}<span>{{ t[1] }}</span>
+      </button>
+      {%- endfor %}
+    </div>
+
+    {#-
+      Each calculator card has three parts: inputs (left), results and chart (right),
+      and a full-width bottom strip with the year-by-year table and the notes.
+    -#}
+
+    {# ---- SIP and Lump sum ---- #}
+    {%- for g in [
+      { id: "sip", prefix: "sip", title: "SIP calculator", text: "See what a fixed monthly investment could grow to.", amountLabel: "Monthly investment", limits: L.amount, data: c.sip },
+      { id: "lumpsum", prefix: "ls", title: "Lump sum calculator", text: "See what a one-time investment could grow to.", amountLabel: "Amount you invest", limits: L.lumpsum, data: c.lumpsum }
+    ] %}
+    <section class="calc-panel" id="panel-{{ g.id }}" role="tabpanel" aria-labelledby="tab-{{ g.id }}" tabindex="0"{% if not loop.first %} hidden{% endif %}>
+      <div class="calc calc--full" data-calc="{{ g.id }}">
+        <div class="calc__inputs">
+          <div class="calc__intro"><h2>{{ g.title }}</h2><p>{{ g.text }}</p></div>
+          {{ rangeField(g.prefix + "-amount", "amount", g.amountLabel, g.data.amount, "inr", g.limits) }}
+          {{ rangeField(g.prefix + "-years", "years", "Time period", g.data.years, "int", L.years, { suffix: "yrs", stepper: true }) }}
+          <div class="field-row">
+            {{ rangeField(g.prefix + "-rate", "rate", "Expected return a year", g.data.rate, "pct", L.rate, { stacked: true }) }}
+            {{ rangeField(g.prefix + "-inflation", "inflation", "Inflation a year", g.data.inflation, "pct", L.inflation, { stacked: true }) }}
+          </div>
+        </div>
+        <div class="calc__output">
+          <div class="result-hero">
+            <span class="result-hero__label">Estimated value</span>
+            <output class="result-hero__value" data-out="value">&nbsp;</output>
+            <span class="result-hero__words" data-out="valueWords"></span>
+          </div>
+          <ul class="result-list" role="list">
+            <li><span class="result-list__label"><i class="swatch swatch--invested"></i>Amount invested</span><output data-out="invested"></output></li>
+            <li><span class="result-list__label"><i class="swatch swatch--gains"></i>Estimated gains</span><output data-out="gains"></output></li>
+            <li><span class="result-list__label"><i class="swatch swatch--real"></i>Value in today's money <span class="result-list__hint" data-out="inflationNote"></span></span><output data-out="real"></output></li>
+          </ul>
+          <div class="chart" data-chart data-chart-height="150"></div>
+        </div>
+        <div class="calc__bottom">
+          {{ chartTable("Estimated value", { real: true }) }}
+          <p class="calc__note">{{ site.calcLine }}</p>
+        </div>
+      </div>
+    </section>
+    {%- endfor %}
+
+    {# ---- Kids education / Kids marriage ---- #}
+    {%- for g in [
+      { id: "education", title: "Kids education calculator", text: "What your child's education may cost by the time they're ready, and the monthly SIP to get there.", costLabel: "Cost of the course today", yearsLabel: "Years until it starts", inflLabel: "Education inflation", data: c.education },
+      { id: "marriage", title: "Kids marriage calculator", text: "Plan for your child's wedding, with today's costs adjusted for inflation.", costLabel: "Wedding cost today", yearsLabel: "Years until the wedding", inflLabel: "Inflation a year", data: c.marriage }
+    ] %}
+    <section class="calc-panel" id="panel-{{ g.id }}" role="tabpanel" aria-labelledby="tab-{{ g.id }}" tabindex="0" hidden>
+      <div class="calc calc--full" data-calc="{{ g.id }}">
+        <div class="calc__inputs">
+          <div class="calc__intro"><h2>{{ g.title }}</h2><p>{{ g.text }}</p></div>
+          {{ rangeField(g.id + "-cost", "cost", g.costLabel, g.data.cost, "inr", L.cost) }}
+          {{ rangeField(g.id + "-years", "years", g.yearsLabel, g.data.years, "int", L.goalYears, { suffix: "yrs", stepper: true }) }}
+          <div class="field-row">
+            {{ rangeField(g.id + "-inflation", "inflation", g.inflLabel, g.data.inflation, "pct", L.inflation, { stacked: true }) }}
+            {{ rangeField(g.id + "-rate", "rate", "Expected return a year", g.data.rate, "pct", L.rate, { stacked: true }) }}
+          </div>
+        </div>
+        <div class="calc__output">
+          <div class="result-hero">
+            <span class="result-hero__label">Monthly SIP needed</span>
+            <output class="result-hero__value" data-out="sip">&nbsp;</output>
+          </div>
+          <ul class="result-list" role="list">
+            <li><span class="result-list__label"><i class="swatch swatch--goal"></i>Cost when the goal arrives</span><output data-out="futureCost"></output></li>
+            <li><span class="result-list__label"><i class="swatch swatch--invested"></i>Total you'll invest</span><output data-out="invested"></output></li>
+            <li><span class="result-list__label">Or invest a lump sum today</span><output data-out="lumpsum"></output></li>
+          </ul>
+          <div class="chart" data-chart data-chart-height="150"></div>
+        </div>
+        <div class="calc__bottom">
+          {{ chartTable() }}
+          <p class="calc__note">{{ site.calcLine }}</p>
+        </div>
+      </div>
+    </section>
+    {%- endfor %}
+
+    {# ---- Retirement ---- #}
+    <section class="calc-panel" id="panel-retirement" role="tabpanel" aria-labelledby="tab-retirement" tabindex="0" hidden>
+      <div class="calc calc--full" data-calc="retirement">
+        <div class="calc__inputs">
+          <div class="calc__intro"><h2>Retirement calculator</h2><p>The corpus you may need to keep your lifestyle, and the monthly SIP to build it.</p></div>
+          <div class="field-row field-row--3">
+            {{ rangeField("ret-age", "age", "Your age now", c.retirement.age, "int", L.age, { stacked: true }) }}
+            {{ rangeField("ret-retire", "retireAge", "Retire at age", c.retirement.retireAge, "int", L.retireAge, { stacked: true }) }}
+            {{ rangeField("ret-life", "lifeExpectancy", "Plan until age", c.retirement.lifeExpectancy, "int", L.lifeExpectancy, { stacked: true }) }}
+          </div>
+          {{ rangeField("ret-expense", "expense", "Monthly expenses today", c.retirement.expense, "inr", L.expense) }}
+          <div class="field-row field-row--3">
+            {{ rangeField("ret-inflation", "inflation", "Inflation a year", c.retirement.inflation, "pct", L.inflation, { stacked: true }) }}
+            {{ rangeField("ret-rate", "rate", "Return before retiring", c.retirement.rate, "pct", L.rate, { stacked: true }) }}
+            {{ rangeField("ret-post", "postRate", "Return after retiring", c.retirement.postRate, "pct", L.rate, { stacked: true }) }}
+          </div>
+        </div>
+        <div class="calc__output">
+          <p class="calc__msg" data-msg hidden></p>
+          <div class="result-hero">
+            <span class="result-hero__label">Monthly SIP needed</span>
+            <output class="result-hero__value" data-out="sip">&nbsp;</output>
+            <span class="result-hero__words" data-out="retireSummary"></span>
+          </div>
+          <ul class="result-list" role="list">
+            <li><span class="result-list__label"><i class="swatch swatch--goal"></i>Corpus needed at retirement</span><output data-out="corpus"></output></li>
+            <li><span class="result-list__label">Monthly expenses when you retire</span><output data-out="expenseAtRetirement"></output></li>
+            <li><span class="result-list__label">Or invest a lump sum today</span><output data-out="lumpsum"></output></li>
+          </ul>
+          <div class="chart" data-chart data-chart-height="150"></div>
+        </div>
+        <div class="calc__bottom">
+          {{ chartTable() }}
+          <p class="calc__note">{{ site.calcLine }}</p>
+        </div>
+      </div>
+    </section>
+
+    {# ---- Tax saving ---- #}
+    <section class="calc-panel" id="panel-tax" role="tabpanel" aria-labelledby="tab-tax" tabindex="0" hidden>
+      <div class="calc calc--full" data-calc="tax" data-consts='{"limit": {{ c.tax.limit }}, "cess": {{ c.tax.cess }}}'>
+        <div class="calc__inputs">
+          <div class="calc__intro"><h2>Tax saving calculator</h2><p>How much tax an ELSS investment could save you this year under the old tax regime.</p></div>
+          <fieldset class="choice" data-choice="regime">
+            <legend>Your tax regime</legend>
+            <div class="choice__row">
+              <label class="choice__opt"><input type="radio" name="tax-regime" value="0" checked><span>Old regime</span></label>
+              <label class="choice__opt"><input type="radio" name="tax-regime" value="1"><span>New regime</span></label>
+            </div>
+          </fieldset>
+          {{ rangeField("tax-amount", "amount", "Amount you invest this year", c.tax.amount, "inr", L.taxAmount) }}
+          <fieldset class="choice" data-choice="slab" data-old-only>
+            <legend>Your income tax slab (old regime)</legend>
+            <div class="choice__row">
+              {%- for s in c.tax.slabs %}
+              <label class="choice__opt"><input type="radio" name="slab" value="{{ s }}"{% if s == c.tax.slab %} checked{% endif %}><span>{{ s }}%</span></label>
+              {%- endfor %}
+            </div>
+          </fieldset>
+        </div>
+        <div class="calc__output">
+          <div class="result-hero">
+            <span class="result-hero__label">Estimated tax saved</span>
+            <output class="result-hero__value" data-out="taxSaved">&nbsp;</output>
+          </div>
+          <ul class="result-list" role="list">
+            <li><span class="result-list__label">Amount that counts for the deduction</span><output data-out="eligible"></output></li>
+            <li><span class="result-list__label">Deduction limit</span><output>{{ "₹" + (c.tax.limit | inr) }}</output></li>
+            <li><span class="result-list__label">Your slab</span><output data-out="slab"></output></li>
+          </ul>
+          <p class="notice" data-out="overLimit" data-hide-empty hidden></p>
+          <p class="notice" data-out="regimeNote" data-hide-empty hidden></p>
+          <p class="calc__note"><a href="#income-tax">Not sure which regime suits you? Compare both with the income tax calculator.</a></p>
+        </div>
+        <div class="calc__bottom">
+          <p class="calc__note">{{ c.tax.ruleNote }} Rule as understood on {{ c.tax.ruleCheckedOn | longDate }}. Tax rules change, so please confirm with your tax advisor. <span class="placeholder">[PLACEHOLDER: confirm limit and wording before launch]</span></p>
+          <p class="calc__note">ELSS investments are locked in for 3 years. {{ site.riskLine }}</p>
+        </div>
+      </div>
+    </section>
+
+    {# ---- Income tax: old vs new regime, for salaried employees ---- #}
+    {%- set it = c.incomeTax %}
+    <section class="calc-panel" id="panel-income-tax" role="tabpanel" aria-labelledby="tab-income-tax" tabindex="0" hidden>
+      <div class="calc calc--full" data-calc="incomeTax" data-consts='{"rules": {{ it.rules | json | safe }}}'>
+        <div class="calc__inputs">
+          <div class="calc__intro"><h2>Income tax calculator</h2><p>For salaried employees: your tax under the old and new regimes, side by side.</p></div>
+          <div class="field-row field-row--3">
+            {{ rangeField("it-salary", "salary", "Yearly salary", it.salary, "inr", L.income, { stacked: true, noStepper: true }) }}
+            {{ rangeField("it-other", "otherIncome", "Other income", it.otherIncome, "inr", L.income, { stacked: true, noStepper: true }) }}
+            <div class="range-field range-field--stacked">
+              <div class="range-field__head">
+                <label class="range-field__label" for="it-age">Your age</label>
+                <div class="range-field__box range-field__box--select" data-choice="age">
+                  <select class="range-field__select" id="it-age">
+                    <option value="0"{% if it.age == 0 %} selected{% endif %}>Below 60</option>
+                    <option value="1"{% if it.age == 1 %} selected{% endif %}>60 to 79</option>
+                    <option value="2"{% if it.age == 2 %} selected{% endif %}>80 or more</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="field-group-label">Deductions you claim <span>(count only under the old regime)</span></p>
+          <div class="field-row field-row--3">
+            {{ rangeField("it-80c", "c80", "80C: PPF, ELSS, EPF", it.c80, "inr", L.deduction, { stacked: true, noStepper: true }) }}
+            {{ rangeField("it-80d", "d80", "Health insurance (80D)", it.d80, "inr", L.deduction, { stacked: true, noStepper: true }) }}
+            {{ rangeField("it-hra", "hra", "HRA exemption", it.hra, "inr", L.deduction, { stacked: true, noStepper: true }) }}
+          </div>
+          <div class="field-row field-row--3">
+            {{ rangeField("it-home", "homeLoan", "Home loan interest", it.homeLoan, "inr", L.deduction, { stacked: true, noStepper: true }) }}
+            {{ rangeField("it-nps", "nps", "NPS (80CCD 1B)", it.nps, "inr", L.deduction, { stacked: true, noStepper: true }) }}
+            {{ rangeField("it-other-ded", "otherDeductions", "Other deductions", it.otherDeductions, "inr", L.deduction, { stacked: true, noStepper: true }) }}
+          </div>
+        </div>
+        <div class="calc__output">
+          <div class="result-hero">
+            <span class="result-hero__label" data-out="verdict">&nbsp;</span>
+            <output class="result-hero__value" data-out="saving">&nbsp;</output>
+          </div>
+          <div class="regime-bars" aria-hidden="true">
+            <div class="regime-bar" data-bar="old"><span class="regime-bar__label">Old regime</span><span class="regime-bar__track"><span class="regime-bar__fill"></span></span><span class="regime-bar__value" data-out="oldTotal"></span></div>
+            <div class="regime-bar" data-bar="new"><span class="regime-bar__label">New regime</span><span class="regime-bar__track"><span class="regime-bar__fill"></span></span><span class="regime-bar__value" data-out="newTotal"></span></div>
+          </div>
+          <table class="regime-table">
+            <caption class="sr-only">Tax under the old and new regimes</caption>
+            <thead><tr><th scope="col"><span class="sr-only">Item</span></th><th scope="col">Old regime</th><th scope="col">New regime</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Deductions, incl. standard</th><td data-out="oldDeductions"></td><td data-out="newDeductions"></td></tr>
+              <tr><th scope="row">Taxable income</th><td data-out="oldTaxable"></td><td data-out="newTaxable"></td></tr>
+              <tr><th scope="row">Tax after rebate</th><td data-out="oldTax"></td><td data-out="newTax"></td></tr>
+              <tr><th scope="row">Surcharge and cess</th><td data-out="oldCess"></td><td data-out="newCess"></td></tr>
+              <tr class="is-total"><th scope="row">Total tax</th><td data-out="oldTotal"></td><td data-out="newTotal"></td></tr>
+              <tr><th scope="row">Income after tax, a month</th><td data-out="oldMonthly"></td><td data-out="newMonthly"></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="calc__bottom">
+          <p class="calc__note">An estimate for salaried individuals, not tax advice. {{ it.rulesFor }} Includes the standard deduction, rebate, surcharge and 4% cess; doesn't cover capital gains or other special-rate income. <span class="placeholder">[PLACEHOLDER: have a tax advisor confirm the rates and limits before launch]</span></p>
+        </div>
+      </div>
+    </section>
+  </div>
+</section>
+
+<section class="section section--alt" aria-labelledby="how-title">
+  <div class="container split">
+    <div>
+      <h2 id="how-title">How these calculators work</h2>
+      <div class="prose mt-5">
+        <p>SIP results assume you invest at the start of every month and the return compounds monthly. Lump sum results compound once a year.</p>
+        <p>The SIP and lump sum calculators also show the result in today's money: the future amount divided by inflation for every year until then, so you can see what it would really buy.</p>
+        <p>Goal calculators first raise today's cost by inflation for every year until the goal, then work out the monthly SIP that would reach that amount at your expected return.</p>
+        <p>The retirement corpus assumes your expenses keep rising with inflation after you retire, while the rest of the money stays invested at your expected return after retiring.</p>
+        <p>The default figures are assumptions chosen to be conservative. They are not predictions, and actual returns from mutual funds can be higher or lower, or negative.</p>
+      </div>
+    </div>
+    <div class="info-card">
+      <span class="icon-tile">{{ icon("users") }}</span>
+      <h3>Want help with the numbers?</h3>
+      <p>We can walk you through a plan for your goal and suggest funds that suit it. Call, WhatsApp or visit us.</p>
+      <div class="info-card__foot cluster">
+        <a class="btn btn--primary" href="contact.html">Talk to us</a>
+        <a class="btn btn--secondary" href="https://wa.me/{{ site.whatsapp.number }}?text={{ site.whatsapp.message | urlencode }}" target="_blank" rel="noopener">{{ icon("whatsapp", "btn__icon") }} WhatsApp</a>
+      </div>
+    </div>
+  </div>
+</section>

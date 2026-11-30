@@ -1,0 +1,257 @@
+---
+layout: layouts/base.njk
+permalink: index.html
+isHome: true
+title: Home
+description: "Invest in mutual funds in 3 simple steps with ARJA Investments, an AMFI-registered distributor (ARN 34180) in Kanpur since 2005. Free SIP and goal calculators."
+pageCss: home
+pageJs: home
+headerOverHero: true
+preloadImage:
+  href: "assets/images/hero-growth-720.webp"
+  srcset: "assets/images/hero-growth-480.webp 480w, assets/images/hero-growth-720.webp 720w, assets/images/hero-growth-1024.webp 1024w"
+  sizes: "(min-width: 60rem) 540px, 92vw"
+eleventyComputed:
+  jsonLd: |
+    {"@context":"https://schema.org","@type":["FinancialService","LocalBusiness"],"name":"{{ site.name }}","description":"{{ site.tagline }}. AMFI ARN {{ site.arn }}.","telephone":"{{ site.phones[0].tel }}","email":"{{ site.email }}","foundingDate":"{{ site.arnRegistered }}","address":{"@type":"PostalAddress","streetAddress":"{{ site.address.line1 }}, {{ site.address.line2 }}","addressLocality":"{{ site.address.city }}","addressRegion":"{{ site.address.state }}","postalCode":"{{ site.address.pin }}","addressCountry":"{{ site.address.country }}"},"areaServed":"{{ site.address.city }}"{% if site.url %},"url":"{{ site.url }}/"{% endif %}}
+---
+{% from "components/icons.njk" import icon %}
+{% from "components/image.njk" import img %}
+{% from "components/cards.njk" import sectionHead, goalCard, trustCard, testimonial, articleCard %}
+{% from "components/calc-fields.njk" import rangeField, chartTable %}
+{% set yearsRegistered = site.arnRegistered | yearsSince %}
+
+{# ---- 1. Hero ------------------------------------------------------- #}
+<section class="hero" aria-labelledby="hero-title">
+  <div class="container hero__grid">
+    <div class="hero__copy">
+      <h1 class="hero__title hero__enter" id="hero-title" style="--d: 0ms; --rise: 18px">Buy a mutual fund in 3&nbsp;simple steps</h1>
+      <p class="hero__lede hero__enter" style="--d: 90ms">Register once, choose a fund for your goal, and invest online, with a registered distributor you can also meet in person in {{ site.address.city }}.</p>
+
+      <ol class="hero__steps hero__enter" style="--d: 160ms">
+        <li><span class="hero__step-num">1</span><span><strong>Complete your KYC</strong> online, in a few minutes</span></li>
+        <li><span class="hero__step-num">2</span><span><strong>Choose a fund</strong> or start from a goal</span></li>
+        <li><span class="hero__step-num">3</span><span><strong>Start a SIP</strong> or invest a lump sum</span></li>
+      </ol>
+
+      <div class="hero__actions hero__enter" style="--d: 230ms">
+        <a class="btn btn--primary btn--lg btn--shine" href="{{ site.getStartedUrl }}">Start investing {{ icon("arrow-right", "btn__icon btn__icon--arrow") }}</a>
+        <a class="text-link" href="calculators.html#sip">Try the SIP calculator {{ icon("arrow-right", "btn__icon btn__icon--arrow") }}</a>
+      </div>
+
+      <ul class="hero__badges hero__enter hero__enter--fade" role="list" style="--d: 320ms">
+        <li class="badge">{{ icon("shield-check") }} AMFI ARN {{ site.arn }}</li>
+        <li class="badge">{{ icon("calendar") }} Registered since {{ site.arnRegistered.slice(0, 4) }}</li>
+      </ul>
+    </div>
+
+    <div class="hero__media">
+      <div class="hero__frame hero__enter hero__enter--frame" style="--d: 60ms">
+        {{ img("hero-growth", [480, 720, 1024], "(min-width: 60rem) 540px, 92vw", "Stacks of gold coins growing taller, with young plants and a green arrow rising beside them", 1024, 1536, { eager: true, priority: true, cls: "hero__img" }) }}
+      </div>
+
+      <div class="hero__growth hero__enter" style="--d: 520ms" aria-hidden="true">
+        <p class="hero__growth-label">Your SIP, month by month</p>
+        <svg class="hero__growth-svg" viewBox="0 0 220 84" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="growth-fill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#5AA81E" stop-opacity="0.3"/>
+              <stop offset="1" stop-color="#5AA81E" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <g class="hero__growth-grid"><line x1="0" x2="220" y1="20.5" y2="20.5"/><line x1="0" x2="220" y1="44.5" y2="44.5"/><line x1="0" x2="220" y1="68.5" y2="68.5"/></g>
+          <path class="hero__growth-area" d="M2 76 C 30 74, 52 70, 76 64 S 120 52, 146 40 S 190 18, 218 6 L218 84 L2 84Z" fill="url(#growth-fill)"/>
+          <path class="hero__growth-line" pathLength="1" d="M2 76 C 30 74, 52 70, 76 64 S 120 52, 146 40 S 190 18, 218 6"/>
+          <circle class="hero__growth-dot" cx="218" cy="6" r="4.5"/>
+        </svg>
+        <p class="hero__growth-note">Small amounts, invested regularly</p>
+      </div>
+
+      <div class="hero__chip hero__enter hero__enter--fade" style="--d: 820ms">
+        <span class="icon-tile">{{ icon("bank") }}</span>
+        <span><strong>{{ amcs | length }} fund houses</strong><br>in one place</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ---- 2. Goals ------------------------------------------------------- #}
+<section class="section section--alt" aria-labelledby="goals-title">
+  <div class="container">
+    {{ sectionHead("goals-title", "Do you have a reason to invest?", "Pick a goal to see what it may cost and the monthly amount that could get you there.", "split") }}
+    <div class="grid grid--4" data-reveal-group>
+      {%- for goal in goals %}
+      {{ goalCard(goal) }}
+      {%- endfor %}
+    </div>
+  </div>
+</section>
+
+{# ---- 3. Quick SIP calculator --------------------------------------- #}
+<section class="section section--tight" aria-labelledby="sip-title">
+  <div class="container">
+    {#- Compact heading on one line, so the whole calculator fits in one laptop screen. -#}
+    {%- set modes = [
+      { id: "sip", tab: "Monthly SIP", amountLabel: "Monthly investment", limits: calculators.limits.amount, data: calculators.sip },
+      { id: "lumpsum", tab: "Lump sum", amountLabel: "One-time investment", limits: calculators.limits.lumpsum, data: calculators.lumpsum }
+    ] %}
+    <div class="sip-head" data-reveal>
+      <h2 id="sip-title">See what your money could grow to</h2>
+      <div class="mode-switch" role="tablist" aria-label="Type of investment" data-mode-tabs>
+        {%- for m in modes %}
+        <button class="mode-switch__btn" type="button" role="tab" id="mode-{{ m.id }}" aria-controls="home-calc-{{ m.id }}" aria-selected="{{ 'true' if loop.first else 'false' }}"{% if not loop.first %} tabindex="-1"{% endif %}>{{ m.tab }}</button>
+        {%- endfor %}
+      </div>
+    </div>
+
+    {#- Three blocks: photo and calculator side by side (same height), the year-by-year table full width beneath both. -#}
+    <div class="sip-block">
+      <figure class="sip-block__photo" data-reveal>
+        {{ img("sip-jar", [420, 640, 832], "(min-width: 60rem) 360px, 92vw", "A hand dropping coins into a glass jar labelled Investment, beside a young plant", 832, 1216, { cls: "sip-block__img" }) }}
+      </figure>
+
+      <div class="calc calc--home" data-reveal>
+        {%- for m in modes %}
+        <div class="calc__mode" id="home-calc-{{ m.id }}" role="tabpanel" aria-labelledby="mode-{{ m.id }}" data-calc="{{ m.id }}" data-table="home-table-{{ m.id }}"{% if not loop.first %} hidden{% endif %}>
+          <div class="calc__layout">
+            <div class="calc__inputs">
+              {{ rangeField("home-" + m.id + "-amount", "amount", m.amountLabel, m.data.amount, "inr", m.limits) }}
+              {{ rangeField("home-" + m.id + "-rate", "rate", "Expected return a year", m.data.rate, "pct", calculators.limits.rate) }}
+              {{ rangeField("home-" + m.id + "-years", "years", "Time period", m.data.years, "int", calculators.limits.years, { suffix: "yrs", stepper: true }) }}
+              {{ rangeField("home-" + m.id + "-inflation", "inflation", "Inflation a year", m.data.inflation, "pct", calculators.limits.inflation, { stepper: true, noSlider: true }) }}
+            </div>
+
+            <div class="calc__results">
+              <div class="result-hero">
+                <span class="result-hero__label">Estimated value</span>
+                <output class="result-hero__value" data-out="value">&nbsp;</output>
+                <span class="result-hero__real"><i class="swatch swatch--real"></i><span>Worth <output data-out="real"></output> in today's money</span></span>
+              </div>
+              <ul class="result-list" role="list">
+                <li><span class="result-list__label"><i class="swatch swatch--invested"></i>Amount invested</span><output data-out="invested"></output></li>
+                <li><span class="result-list__label"><i class="swatch swatch--gains"></i>Estimated gains</span><output data-out="gains"></output></li>
+              </ul>
+              <div class="chart" data-chart data-chart-height="140"></div>
+            </div>
+
+            <div class="calc__foot">
+              <p class="calc__note">{{ site.calcLine }}</p>
+              <a class="text-link" href="calculators.html">See all 7 calculators {{ icon("arrow-right", "btn__icon btn__icon--arrow") }}</a>
+            </div>
+          </div>
+        </div>
+        {%- endfor %}
+      </div>
+
+      {%- for m in modes %}
+      {{ chartTable("Estimated value", { cls: "sip-block__table", id: "home-table-" + m.id, real: true, hidden: not loop.first }) }}
+      {%- endfor %}
+    </div>
+  </div>
+</section>
+
+{# ---- 4. Why invest with us ------------------------------------------- #}
+<section class="why" aria-labelledby="why-title">
+  {{ img("why-skyline", [960, 1920], "100vw", "", 1920, 439, { cls: "why__bg" }) }}
+  <div class="container why__inner">
+    {{ sectionHead("why-title", "Why invest with us", "A registered distributor, a wide choice of funds, and a plan that starts from what your money is for.", "split") }}
+    <div class="grid grid--4" data-reveal-group>
+      {{ trustCard("shield-check", "AMFI-registered since " + site.arnRegistered.slice(0, 4), "Mutual fund distributor, ARN " + site.arn + ", valid till " + (site.arnValidTill | dmy) + ". You can verify us on the AMFI website.") }}
+      {{ trustCard("bank", (amcs | length) + " fund houses, one place", "Compare and invest across India's fund houses without juggling separate accounts.") }}
+      {{ trustCard("target", "Planning around your goals", "Education, marriage, retirement or tax saving: we start with what the money is for.") }}
+      {{ trustCard("lock", "Secure online transactions", "OTP-verified, encrypted transactions on our investment platform.") }}
+    </div>
+  </div>
+</section>
+
+{# ---- 5. App ------------------------------------------------------- #}
+<section class="section" aria-labelledby="app-title">
+  <div class="container split app-block">
+    <div class="app-block__visual" data-reveal>
+      {% include "components/phone-mockup.njk" %}
+    </div>
+    <div class="app-block__copy">
+      {{ sectionHead("app-title", "Invest and track from your phone", "Everything you hold with us, in one app.") }}
+      <ul class="feature-list" role="list" data-reveal-group>
+        <li data-reveal><span class="icon-tile">{{ icon("users") }}</span><div><h3>Open a free account</h3><p>Sign up with your PAN and complete KYC online.</p></div></li>
+        <li data-reveal><span class="icon-tile">{{ icon("smartphone") }}</span><div><h3>Transact online</h3><p>Start a SIP, invest a lump sum or redeem, whenever you need.</p></div></li>
+        <li data-reveal><span class="icon-tile">{{ icon("chart-up") }}</span><div><h3>Track 24x7</h3><p>See all your funds and goals in one place, at any hour.</p></div></li>
+      </ul>
+      <div class="store-buttons" data-reveal>
+        <a class="store-btn" href="{{ site.playStoreUrl }}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 3.2v17.6c0 .5.5.8.9.6l15.2-8.8c.4-.2.4-.8 0-1L5.9 2.6c-.4-.2-.9.1-.9.6z"/></svg>
+          <span><small>Get it on</small>Google Play</span>
+        </a>
+        <a class="store-btn" href="{{ site.appStoreUrl }}">
+          {{ icon("smartphone") }}
+          <span><small>Download on the</small>App Store</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ---- 6. Fund houses strip ------------------------------------------- #}
+<section class="section section--alt section--tight" aria-labelledby="amc-title">
+  <div class="container amc-head" data-reveal>
+    <h2 id="amc-title">{{ amcs | length }} fund houses to choose from</h2>
+    <a class="text-link" href="mutual-funds.html#fund-houses">See the full list {{ icon("arrow-right", "btn__icon btn__icon--arrow") }}</a>
+  </div>
+  <div class="marquee" data-marquee data-reveal="fade">
+    <div class="marquee__track">
+      <ul class="marquee__list" role="list">
+        {%- for amc in amcs %}<li class="marquee__item">{{ amc }}</li>{% endfor %}
+      </ul>
+      <ul class="marquee__list" role="list" aria-hidden="true">
+        {%- for amc in amcs %}<li class="marquee__item">{{ amc }}</li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+</section>
+
+{# ---- 7. Numbers and testimonials ------------------------------------ #}
+<section class="section" aria-labelledby="quotes-title">
+  <div class="container">
+    <dl class="stats" data-reveal-group>
+      <div class="stats__item" data-reveal>
+        <dt>Assets under management{% if site.aum.asOn %}, as on {{ site.aum.asOn | longDate }}{% endif %}</dt>
+        <dd><span class="stats__prefix">₹</span><span data-count-to="{{ site.aum.crore }}">{{ site.aum.crore }}</span><span class="stats__unit" aria-hidden="true">Cr</span><span class="sr-only"> crore</span></dd>
+      </div>
+      <div class="stats__item" data-reveal><dt>Years as an AMFI-registered distributor</dt><dd><span data-count-to="{{ yearsRegistered }}">{{ yearsRegistered }}</span></dd></div>
+      <div class="stats__item" data-reveal><dt>Fund houses you can invest in</dt><dd><span data-count-to="{{ amcs | length }}">{{ amcs | length }}</span></dd></div>
+      <div class="stats__item" data-reveal><dt>Free planning calculators</dt><dd><span data-count-to="7">7</span></dd></div>
+    </dl>
+
+    {{ sectionHead("quotes-title", "What our investors say") }}
+    <div class="quotes-wrap">
+      <div class="quotes" data-quotes data-reveal-group>
+        {%- for t in testimonials %}
+        {{ testimonial(t) }}
+        {%- endfor %}
+      </div>
+      <div class="quotes-dots" data-quotes-dots aria-hidden="true">
+        {%- for t in testimonials %}<span{% if loop.first %} class="is-active"{% endif %}></span>{% endfor %}
+      </div>
+    </div>
+    <p class="quotes-note">Testimonials are shared by our investors as received. Individual experiences are not a guarantee of future results.</p>
+  </div>
+</section>
+
+{# ---- 8. Learn ------------------------------------------------------- #}
+<section class="section section--alt" aria-labelledby="learn-title">
+  <div class="container">
+    {{ sectionHead("learn-title", "Learn the basics", 'Short, plain-language guides for first-time investors. <a class="text-link" href="learn.html">All guides ' + icon("arrow-right", "btn__icon btn__icon--arrow") + '</a>', "split") }}
+    <div class="grid grid--3" data-reveal-group>
+      {%- for a in articles %}{% if a.featured %}
+      {{ articleCard(a) }}
+      {%- endif %}{% endfor %}
+    </div>
+  </div>
+</section>
+
+{# ---- 9. Closing CTA -------------------------------------------------- #}
+<section class="section section--tight">
+  <div class="container">
+    {% include "partials/cta-band.njk" %}
+  </div>
+</section>

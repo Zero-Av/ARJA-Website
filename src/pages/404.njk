@@ -1,0 +1,21 @@
+---
+layout: layouts/base.njk
+permalink: 404.html
+title: Page not found
+description: "The page you were looking for isn't here."
+baseHref: "/"
+eleventyExcludeFromCollections: true
+---
+{% from "components/icons.njk" import icon %}
+<section class="section not-found">
+  <div class="container">
+    <div class="not-found__code" aria-hidden="true"></div>
+    <h1>We couldn't find that page</h1>
+    <p class="not-found__lede">The link may be old, or the address may have a typo. Try one of these instead.</p>
+    <div class="cluster not-found__actions">
+      <a class="btn btn--primary" href="index.html">Go to the home page</a>
+      <a class="btn btn--secondary" href="calculators.html">Open the calculators</a>
+      <a class="text-link" href="contact.html">Contact us {{ icon("arrow-right", "btn__icon btn__icon--arrow") }}</a>
+    </div>
+  </div>
+</section>

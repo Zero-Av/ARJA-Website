@@ -1,0 +1,56 @@
+{% from "components/icons.njk" import icon %}
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <img src="{{ logo.footer }}" alt="{{ site.shortName }}" width="{{ (48 * logo.ratio) | round }}" height="48" loading="lazy">
+        <p>An AMFI-registered mutual fund distributor in Kanpur, helping families invest for their goals since {{ site.arnRegistered.slice(0, 4) }}.</p>
+      </div>
+
+      <nav aria-labelledby="f-explore">
+        <h2 id="f-explore">Explore</h2>
+        <ul class="footer-list" role="list">
+          {%- for item in nav.footer.explore %}<li><a href="{{ item.href }}">{{ item.label }}</a></li>{% endfor %}
+        </ul>
+      </nav>
+
+      <nav aria-labelledby="f-company">
+        <h2 id="f-company">Company</h2>
+        <ul class="footer-list" role="list">
+          {%- for item in nav.footer.company %}<li><a href="{{ item.href }}">{{ item.label }}</a></li>{% endfor %}
+        </ul>
+      </nav>
+
+      <nav aria-labelledby="f-legal">
+        <h2 id="f-legal">Legal</h2>
+        <ul class="footer-list" role="list">
+          {%- for item in nav.footer.legal %}<li><a href="{{ item.href }}">{{ item.label }}</a></li>{% endfor %}
+        </ul>
+      </nav>
+
+      <div>
+        <h2>Contact</h2>
+        <address class="footer-contact">
+          {%- for p in site.phones %}<a href="tel:{{ p.tel }}">{{ p.label }}</a>{% endfor %}
+          <a href="mailto:{{ site.email }}">{{ site.email }}</a>
+          <span>{{ site.address.line1 }}, {{ site.address.line2 }}, {{ site.address.city }} {{ site.address.pin }}</span>
+        </address>
+      </div>
+    </div>
+
+    <div class="footer-reg">
+      <div class="footer-reg__facts">
+        <span>AMFI ARN <b>{{ site.arn }}</b></span>
+        <span>Registered on <b>{{ site.arnRegistered | dmy }}</b></span>
+        <span>Valid till <b>{{ site.arnValidTill | dmy }}</b></span>
+      </div>
+      <p class="footer-risk">{{ site.riskLine }}</p>
+      <p>{{ site.name }} is an AMFI-registered Mutual Fund Distributor (ARN {{ site.arn }}). Past performance does not indicate future returns. Calculators on this site are for illustration only. See our <a href="disclaimer.html">Disclaimer</a> and <a href="fees-and-commission.html">Fees and Commission</a> pages for details.</p>
+    </div>
+
+    <div class="footer-bottom">
+      <span>&copy; {{ "" | year }} {{ site.name }}. All rights reserved.</span>
+      <span>{{ site.address.city }}, {{ site.address.state }}</span>
+    </div>
+  </div>
+</footer>

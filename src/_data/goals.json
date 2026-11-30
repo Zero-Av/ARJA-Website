@@ -1,0 +1,38 @@
+[
+  {
+    "id": "education",
+    "title": "Kids education",
+    "text": "Know what a degree may cost by the time your child is ready, and the monthly SIP to get there.",
+    "image": "goal-education",
+    "width": 260,
+    "height": 200,
+    "alt": "Two children looking at a globe beside a stack of books"
+  },
+  {
+    "id": "retirement",
+    "title": "Retirement",
+    "text": "Work out the corpus you may need to keep your lifestyle, and how much to set aside each month.",
+    "image": "goal-retirement",
+    "width": 260,
+    "height": 200,
+    "alt": "A retired couple out on a mountain walk"
+  },
+  {
+    "id": "marriage",
+    "title": "Kids marriage",
+    "text": "Plan for the wedding years ahead, with costs adjusted for inflation.",
+    "image": "goal-marriage",
+    "width": 260,
+    "height": 200,
+    "alt": "A bride's hands with green bangles and henna"
+  },
+  {
+    "id": "tax",
+    "title": "Tax saving",
+    "text": "See how much tax an ELSS investment could save you under the old tax regime.",
+    "image": "goal-tax",
+    "width": 326,
+    "height": 200,
+    "alt": "A notebook with the word tax, a calculator and a cup of coffee"
+  }
+]

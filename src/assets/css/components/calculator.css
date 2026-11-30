@@ -1,0 +1,369 @@
+/* ---- Calculator card ------------------------------------------------- */
+.calc {
+  display: grid;
+  gap: var(--space-6);
+  padding: clamp(1.25rem, 0.8rem + 2vw, 2.25rem);
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-2);
+}
+.calc__inputs { display: grid; gap: var(--space-5); align-content: start; }
+.calc__msg {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--r-sm);
+  background: #FFF6D6;
+  color: #5C4A00;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+.is-invalid .calc__output { opacity: 0.35; }
+.calc__output { display: grid; gap: var(--space-5); align-content: start; transition: opacity 200ms ease; }
+
+/* ---- Range field: label + number box on one line, slider beneath ------- */
+.range-field { display: grid; gap: var(--space-2); }
+.range-field__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.range-field__label { color: var(--black); font-weight: 600; font-size: 0.9375rem; }
+.range-field__box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end; /* value and its ₹ / % sit together at the right */
+  gap: 0.15rem;
+  min-width: 8.5rem;         /* every box in a column is the same width */
+  min-height: 44px;
+  padding-inline: 0.75rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  background: var(--green-50);
+  color: var(--black);
+  font-weight: 600;
+  transition: border-color var(--dur-ui) ease, box-shadow var(--dur-ui) ease;
+}
+.range-field__box:focus-within { border-color: var(--green-700); box-shadow: 0 0 0 3px var(--focus-glow); background: var(--white); }
+.range-field__affix { color: var(--grey-500); font-weight: 500; }
+/* The ₹ leads the box: pinned to the left edge (same padding as the number gets on the right). */
+.range-field__affix:first-child { margin-right: auto; padding-right: 0.5rem; }
+.range-field__input {
+  width: var(--w, 5ch);
+  border: 0;
+  background: transparent;
+  text-align: right;
+  font-weight: 600;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+  padding: 0;
+  outline: none;
+}
+.range-field__input:focus-visible { box-shadow: none; }
+.range-field__step {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-inline: -0.35rem;
+  border-radius: 6px;
+  color: var(--green-700);
+  font-size: 1.25rem;
+  line-height: 1;
+  transition: background-color var(--dur-ui) ease, transform var(--dur-press) var(--ease-out);
+}
+.range-field__step:hover { background: var(--green-100); }
+/* − at the left edge, + at the right edge, the value between them. */
+.range-field__step:first-child { margin-right: auto; }
+.range-field__step:last-child { margin-left: auto; }
+.range-field__step:active { transform: scale(0.9); }
+.range-field__step svg { width: 16px; height: 16px; }
+.range-field__scale { display: flex; justify-content: space-between; font-size: 0.8125rem; color: var(--grey-500); }
+
+/* Slider: a filled track that shows where you are, and a thumb big enough for a thumb. */
+.range {
+  --fill: 50%;
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 28px;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.range:focus-visible { box-shadow: none; }
+.range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(to right, var(--green-700) var(--fill), var(--line) var(--fill));
+}
+.range::-moz-range-track { height: 6px; border-radius: 3px; background: var(--line); }
+.range::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--green-700); }
+.range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 24px;
+  height: 24px;
+  margin-top: -9px;
+  border-radius: 50%;
+  background: var(--white);
+  border: 3px solid var(--green-700);
+  box-shadow: 0 2px 6px rgb(16 40 2 / 0.25);
+  transition: transform var(--dur-press) var(--ease-out), box-shadow var(--dur-ui) ease;
+}
+.range::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--white);
+  border: 3px solid var(--green-700);
+  box-shadow: 0 2px 6px rgb(16 40 2 / 0.25);
+}
+.range:active::-webkit-slider-thumb { transform: scale(1.12); }
+.range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px var(--focus-glow); }
+.range:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 4px var(--focus-glow); }
+
+/* ---- Stacked compact fields, several to a row ---------------------------- */
+/* Label above a full-width − / + box, for settings people change less often. */
+.field-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  align-items: end;
+}
+.field-row--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.range-field--stacked .range-field__head { flex-direction: column; align-items: stretch; gap: 0.3rem; }
+.range-field--stacked .range-field__label { font-size: 0.8125rem; line-height: 1.3; }
+.range-field--stacked .range-field__box { padding-inline: 0.5rem; min-width: 0; }
+@media (max-width: 26rem) {
+  .field-row--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Dropdown inside a stacked box (e.g. age group). */
+.range-field__box--select { padding-inline: 0; }
+.range-field__select {
+  appearance: none;
+  width: 100%;
+  min-height: 38px;
+  padding: 0 2rem 0 0.75rem;
+  border: 0;
+  background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23205800' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right 0.6rem center / 16px no-repeat;
+  color: var(--black);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+.range-field__select:focus-visible { outline: none; box-shadow: none; }
+
+/* A small heading over a group of fields. */
+.field-group-label { margin-top: 0.25rem; font-size: 0.8125rem; font-weight: 600; color: var(--black); }
+.field-group-label span { color: var(--grey-500); font-weight: 500; }
+
+/* Settings that don't apply right now (e.g. the slab under the new regime). */
+.is-muted { opacity: 0.45; transition: opacity var(--dur-ui) ease; }
+
+/* ---- Old vs new regime comparison -------------------------------------- */
+.regime-bars { display: grid; gap: 0.5rem; }
+.regime-bar {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr) 6.5rem;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.875rem;
+}
+.regime-bar__label { color: var(--grey-600); }
+.regime-bar__track { height: 12px; border-radius: 6px; background: var(--off-white); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
+.regime-bar__fill {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  background: var(--line-strong);
+  transform-origin: left center;
+  transform: scaleX(var(--bar, 0));
+  transition: transform 300ms var(--ease-out), background-color var(--dur-ui) ease;
+}
+.regime-bar__value { text-align: right; font-weight: 600; color: var(--black); font-variant-numeric: tabular-nums; }
+.regime-bar.is-better .regime-bar__fill { background: var(--green-700); }
+.regime-bar.is-better .regime-bar__label { color: var(--green-700); font-weight: 600; }
+
+.regime-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+.regime-table th, .regime-table td { padding: 0.4rem 0.5rem; border-bottom: 1px solid var(--line); }
+.regime-table thead th { text-align: right; font-size: 0.8125rem; font-weight: 600; color: var(--grey-500); }
+.regime-table th[scope="row"] { text-align: left; font-weight: 400; color: var(--grey-600); padding-left: 0; }
+.regime-table td { text-align: right; color: var(--black); font-weight: 500; white-space: nowrap; }
+.regime-table td:last-child, .regime-table thead th:last-child { padding-right: 0; }
+.regime-table .is-total th, .regime-table .is-total td { font-weight: 700; color: var(--black); border-top: 1.5px solid var(--line-strong); }
+/* The cheaper regime's column is tinted green. */
+.regime-table[data-better="old"] td:nth-child(2),
+.regime-table[data-better="new"] td:nth-child(3),
+.regime-table[data-better="old"] thead th:nth-child(2),
+.regime-table[data-better="new"] thead th:nth-child(3) { color: var(--green-700); }
+@media (prefers-reduced-motion: reduce) {
+  .regime-bar__fill { transition: none; }
+}
+
+/* ---- Choice chips (tax slab) ------------------------------------------ */
+.choice { border: 0; padding: 0; display: grid; gap: var(--space-2); }
+.choice legend { color: var(--black); font-weight: 600; font-size: 0.9375rem; margin-bottom: var(--space-2); }
+.choice__row { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.choice__opt { position: relative; }
+.choice__opt input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+.choice__opt span {
+  display: inline-grid;
+  place-items: center;
+  min-width: 64px;
+  min-height: 44px;
+  padding-inline: 1rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--r-pill);
+  font-weight: 600;
+  color: var(--black);
+  transition: background-color var(--dur-ui) ease, border-color var(--dur-ui) ease, color var(--dur-ui) ease;
+}
+.choice__opt input:checked + span { background: var(--green-700); border-color: var(--green-700); color: var(--white); }
+.choice__opt input:focus-visible + span { box-shadow: var(--focus); }
+
+/* ---- Results ---------------------------------------------------------- */
+.result-hero { display: grid; gap: 0.15rem; }
+.result-hero__label { font-size: 0.9375rem; color: var(--grey-600); }
+.result-hero__value {
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: clamp(2rem, 1.6rem + 1.6vw, 2.75rem);
+  line-height: 1.1;
+  color: var(--black);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.result-hero__words { font-size: 0.875rem; color: var(--grey-500); min-height: 1.4em; }
+
+.result-list { display: grid; gap: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.result-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  padding-block: 0.7rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.9375rem;
+}
+.result-list__label { display: inline-flex; align-items: center; gap: 0.6rem; }
+.result-list output { color: var(--black); font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+.result-list__hint { color: var(--grey-500); font-size: 0.8125rem; }
+
+/* Legend swatches match the chart marks. */
+.swatch { width: 12px; height: 12px; border-radius: 3px; flex: none; }
+.swatch--invested { background: var(--chart-invested); }
+.swatch--gains { background: var(--chart-gains); }
+.swatch--goal { height: 0; border-top: 2px dashed var(--black); border-radius: 0; }
+.swatch--real { width: 14px; height: 0; border-top: 2.5px solid var(--black); border-radius: 2px; }
+
+.calc__note { font-size: 0.8125rem; color: var(--grey-500); line-height: 1.5; }
+
+/* ---- Chart ------------------------------------------------------------ */
+.chart { position: relative; min-height: 210px; }
+.chart__svg { display: block; overflow: visible; }
+.chart__grid line { stroke: var(--line); stroke-width: 1; }
+.chart__grid line.chart__baseline { stroke: var(--line-strong); }
+.chart__grid text, .chart__x text { fill: var(--grey-500); font-size: 11px; font-family: var(--font-body); font-variant-numeric: tabular-nums; }
+.chart__invested { fill: var(--chart-invested); }
+.chart__gains { fill: var(--chart-gains); }
+.chart__bar { transition: opacity 150ms ease; }
+.chart__bar.is-dim { opacity: 0.4; }
+.chart__target { stroke: var(--black); stroke-width: 1.5; stroke-dasharray: 5 4; }
+/* Value in today's money: a dark line with a white halo so it reads over both bar colours. */
+.chart__real { pointer-events: none; }
+.chart__real-halo { fill: none; stroke: var(--white); stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; opacity: 0.9; }
+.chart__real-line { fill: none; stroke: var(--black); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.chart__real-dot { fill: var(--black); stroke: var(--white); stroke-width: 2; }
+.chart__svg--grow .chart__real { animation: fade-in-real 400ms ease 520ms both; }
+@keyframes fade-in-real { from { opacity: 0; } to { opacity: 1; } }
+.chart__target-label { fill: var(--black); font-size: 12px; font-weight: 600; font-family: var(--font-body); paint-order: stroke; stroke: var(--white); stroke-width: 4px; stroke-linejoin: round; }
+
+.chart__svg--grow .chart__bar {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: bar-grow 620ms var(--ease-out) both;
+}
+@keyframes bar-grow {
+  from { transform: scaleY(0.02); opacity: 0; }
+  30% { opacity: 1; }
+  to { transform: scaleY(1); opacity: 1; }
+}
+
+.chart__tip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--r-sm);
+  background: var(--black);
+  color: rgb(255 255 255 / 0.85);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: var(--shadow-2);
+  font-variant-numeric: tabular-nums;
+}
+.chart__tip strong { color: var(--white); }
+.chart__tip span { display: flex; align-items: center; gap: 0.45rem; }
+.chart__tip-total { color: var(--white); font-weight: 600; margin-top: 0.15rem; }
+.chart__key { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+.chart__key--invested { background: var(--chart-invested); }
+.chart__key--gains { background: var(--green-500); }
+.chart__key--real { height: 0; width: 10px; border-top: 2px solid var(--white); border-radius: 0; }
+.chart__tip-real { color: rgb(255 255 255 / 0.85); }
+
+/* Year-by-year table (the accessible view of the chart): a panel with a full-width bar that opens downward. */
+.calc__table {
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--white);
+  overflow: hidden;
+}
+.calc__table summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: 56px;
+  padding: 0.75rem 1.25rem;
+  color: var(--black);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  cursor: pointer;
+  list-style: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--dur-ui) ease;
+}
+.calc__table summary::-webkit-details-marker { display: none; }
+.calc__table summary:hover { background: var(--green-50); }
+.calc__table summary:focus-visible { box-shadow: inset 0 0 0 2px var(--green-700); border-radius: var(--r-md); }
+.calc__table-title { display: inline-flex; align-items: center; gap: 0.6rem; }
+.calc__table-title svg { width: 20px; height: 20px; color: var(--green-700); }
+.calc__table-chevron { width: 20px; height: 20px; color: var(--green-700); flex: none; transition: transform var(--dur-ui) var(--ease-out); }
+.calc__table[open] .calc__table-chevron { transform: rotate(180deg); }
+.calc__table[open] summary { border-bottom: 1px solid var(--line); }
+.calc__table[open] .calc__table-wrap { animation: table-in 200ms ease both; }
+@keyframes table-in { from { opacity: 0; } to { opacity: 1; } }
+
+.calc__table-wrap { max-height: min(34rem, 75vh); overflow: auto; overscroll-behavior: contain; }
+.calc__table table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+.calc__table th, .calc__table td { padding: 0.7rem 1.25rem; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.calc__table th:first-child, .calc__table td:first-child { text-align: left; }
+.calc__table tbody tr:last-child td { border-bottom: 0; }
+.calc__table tbody tr:nth-child(even) { background: var(--off-white); }
+.calc__table td:last-child { color: var(--black); font-weight: 600; }
+.calc__table thead th { position: sticky; top: 0; z-index: 1; background: var(--green-50); color: var(--black); font-weight: 600; font-size: 0.875rem; }
+@media (max-width: 37.49rem) {
+  .calc__table summary { padding-inline: 1rem; }
+  .calc__table th, .calc__table td { padding-inline: 0.5rem; font-size: 0.8125rem; }
+  .calc__table th { white-space: normal; vertical-align: bottom; line-height: 1.3; }
+  .calc__table th:first-child, .calc__table td:first-child { padding-left: 1rem; }
+  .calc__table th:last-child, .calc__table td:last-child { padding-right: 1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chart__svg--grow .chart__bar { animation: none; }
+  .chart__svg--grow .chart__real { animation: none; }
+  .calc__table-chevron { transition: none; }
+  .range::-webkit-slider-thumb { transition: none; }
+}

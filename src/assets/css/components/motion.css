@@ -1,0 +1,24 @@
+/*
+  Scroll reveals. Content is visible by default; only when JS is running (html.js)
+  do elements start hidden and rise into place once, as they enter the viewport.
+  One entrance per container: a section heading reveals as one unit, and card
+  groups stagger with shrinking gaps (set per item as --d by reveal.js).
+*/
+.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(var(--rise, 14px));
+}
+.js [data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity var(--dur-reveal) var(--ease-out) var(--d, 0ms),
+    transform var(--dur-reveal) var(--ease-out) var(--d, 0ms);
+}
+/* Decorative items fade in place, no travel. */
+.js [data-reveal="fade"] { transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .js [data-reveal] { transform: none; }
+  .js [data-reveal].is-visible { transition: opacity 300ms ease; }
+}

@@ -1,0 +1,80 @@
+[
+  {
+    "slug": "what-is-a-sip",
+    "title": "What is a SIP?",
+    "summary": "A simple way to invest a fixed amount every month, without timing the market.",
+    "minutes": 3,
+    "featured": true,
+    "body": [
+      "A Systematic Investment Plan (SIP) lets you invest a fixed amount in a mutual fund scheme at regular intervals, usually every month. The money is taken from your bank account automatically on a date you choose.",
+      "Because you invest the same amount every month, you buy more units when prices are low and fewer when prices are high. Over time this evens out the price you pay. This is called rupee cost averaging.",
+      "A SIP also builds a habit. Many funds let you start with a small amount, and you can increase, pause or stop your SIP when you need to.",
+      "A SIP does not guarantee a profit or protect against a loss in a falling market. It works best when you stay invested for several years."
+    ]
+  },
+  {
+    "slug": "what-is-a-mutual-fund",
+    "title": "What is a mutual fund?",
+    "summary": "Many investors pool their money, and a professional manager invests it for them.",
+    "minutes": 3,
+    "featured": true,
+    "body": [
+      "A mutual fund collects money from many investors and invests it in shares, bonds or other securities. A professional fund manager decides where to invest, following the scheme's stated objective.",
+      "When you invest, you receive units. The value of one unit is called the NAV (net asset value) and changes every working day with the value of the fund's investments.",
+      "Mutual funds in India are regulated by SEBI. Each fund house (AMC) publishes a Scheme Information Document that explains the scheme's objective, risks and costs. Read it before you invest.",
+      "There are funds for different needs: equity funds for long-term growth, debt funds for steadier income, and hybrid funds that mix both."
+    ]
+  },
+  {
+    "slug": "elss-explained",
+    "title": "ELSS explained",
+    "summary": "Equity funds with a 3-year lock-in that can also lower your tax under the old regime.",
+    "minutes": 4,
+    "featured": true,
+    "body": [
+      "An Equity Linked Savings Scheme (ELSS) is an equity mutual fund that invests mostly in shares. Every investment in ELSS is locked in for 3 years from the date it is made.",
+      "If you file your taxes under the old tax regime, money invested in ELSS can be claimed as a deduction, within the overall limit for eligible investments. The new tax regime does not allow this deduction.",
+      "With a SIP in ELSS, each monthly instalment has its own 3-year lock-in. The first instalment unlocks first, the last one unlocks last.",
+      "ELSS carries the same market risk as other equity funds. Choose it because it suits your goals, not only for the tax benefit. Tax rules change, so check the current limit with your tax advisor."
+    ]
+  },
+  {
+    "slug": "how-much-for-retirement",
+    "title": "How much to save for retirement",
+    "summary": "Start with your monthly expenses today and let inflation do the maths.",
+    "minutes": 4,
+    "featured": false,
+    "body": [
+      "Begin with what you spend each month today. Inflation will raise that figure every year until you retire, and it keeps rising after you retire too.",
+      "Your retirement corpus is the amount that can pay those growing expenses for all the years you expect to live after retirement, while the remaining money stays invested.",
+      "The earlier you start, the smaller the monthly amount you need, because your money has more years to grow.",
+      "Try our retirement calculator to get a starting figure, then talk to us to build a plan around it."
+    ]
+  },
+  {
+    "slug": "debt-vs-equity-funds",
+    "title": "Debt vs equity funds",
+    "summary": "Growth or stability? How the two main kinds of fund differ.",
+    "minutes": 3,
+    "featured": false,
+    "body": [
+      "Equity funds invest mainly in company shares. Their value can rise and fall sharply in the short term, but they have the potential for higher growth over long periods. They suit goals that are 5 years away or more.",
+      "Debt funds invest in bonds, government securities and money market instruments. They are usually less volatile than equity funds, but they are not risk-free: interest rate changes and credit risk can affect them.",
+      "Many investors hold both. The mix depends on how far away your goal is and how much ups and downs you can live with.",
+      "Hybrid funds combine equity and debt in one scheme, which can be a simple starting point."
+    ]
+  },
+  {
+    "slug": "kyc-in-3-steps",
+    "title": "KYC in 3 steps",
+    "summary": "What you need before your first mutual fund investment.",
+    "minutes": 2,
+    "featured": false,
+    "body": [
+      "KYC (Know Your Customer) is a one-time check that every mutual fund investor in India must complete. Once done, it works across all fund houses.",
+      "Step 1: Keep your PAN card, Aadhaar (or another address proof), a photo and a cancelled cheque or bank statement ready.",
+      "Step 2: Fill in the KYC form and complete the in-person or video verification. We can help you do this online or at our office.",
+      "Step 3: Your KYC is registered with a KYC Registration Agency (KRA). Once it shows as validated, you can start investing."
+    ]
+  }
+]

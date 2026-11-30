@@ -1,0 +1,39 @@
+---
+layout: layouts/inner-page.njk
+permalink: other-products.html
+title: Other Products
+heading: Beyond mutual funds
+description: "Other investment products available through ARJA Investments in Kanpur. Talk to us about what suits your goals."
+intro: "Some goals need more than mutual funds. Here are other products we can help you with."
+---
+{% from "components/icons.njk" import icon %}
+
+<section class="section">
+  <div class="container">
+    <p class="notice mb-6"><span class="placeholder">[PLACEHOLDER: confirm which of these products you offer, add any that are missing, and remove the rest.]</span></p>
+    <h2 class="sr-only">Products</h2>
+    <div class="grid grid--2" data-reveal-group>
+      <article class="info-card" data-reveal>
+        <span class="icon-tile">{{ icon("bank") }}</span>
+        <h3>Corporate fixed deposits</h3>
+        <p>Fixed-rate deposits with companies and NBFCs, for a set term. Rates and risk vary by issuer, so we help you check the credit rating before you invest.</p>
+      </article>
+      <article class="info-card" data-reveal>
+        <span class="icon-tile">{{ icon("file") }}</span>
+        <h3>Bonds</h3>
+        <p>Government and corporate bonds that pay regular interest. A way to add steadier income to your portfolio.</p>
+      </article>
+      <article class="info-card" data-reveal>
+        <span class="icon-tile">{{ icon("umbrella") }}</span>
+        <h3>National Pension System (NPS)</h3>
+        <p>A long-term, low-cost retirement account regulated by PFRDA, with extra tax benefits under certain sections.</p>
+      </article>
+      <article class="info-card" data-reveal>
+        <span class="icon-tile">{{ icon("briefcase") }}</span>
+        <h3>Portfolio management services</h3>
+        <p>Professionally managed portfolios for larger investments, with a higher minimum investment set by SEBI.</p>
+      </article>
+    </div>
+    <p class="calc__note mt-6">These products are not mutual funds and are not covered by AMFI registration. Each carries its own risks. Read all product documents carefully before you invest.</p>
+  </div>
+</section>

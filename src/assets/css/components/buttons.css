@@ -1,0 +1,101 @@
+/* Buttons. One shape (pill), three looks. Press feedback on every one. */
+.btn {
+  --btn-bg: var(--green-700);
+  --btn-fg: var(--white);
+  --btn-border: transparent;
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55em;
+  min-height: 48px;
+  padding: 0.75rem 1.4rem;
+  border: 1.5px solid var(--btn-border);
+  border-radius: var(--r-pill);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  transition:
+    transform var(--dur-press) var(--ease-out),
+    background-color var(--dur-ui) ease,
+    box-shadow var(--dur-ui) var(--ease-out),
+    color var(--dur-ui) ease;
+}
+.btn:hover { color: var(--btn-fg); }
+.btn:active { transform: scale(0.97); }
+.btn:focus-visible { box-shadow: var(--focus); border-radius: var(--r-pill); }
+
+.btn__icon {
+  width: 1.1em;
+  height: 1.1em;
+  flex: none;
+  transition: transform var(--dur-ui) var(--ease-out);
+}
+
+.btn--primary:hover { --btn-bg: var(--green-800); }
+.btn--secondary { --btn-bg: transparent; --btn-fg: var(--green-700); --btn-border: var(--green-700); }
+.btn--secondary:hover { --btn-bg: var(--green-50); --btn-fg: var(--green-800); }
+.btn--light { --btn-bg: var(--white); --btn-fg: var(--black); }
+.btn--light:hover { --btn-bg: var(--green-100); }
+.btn--ghost-light { --btn-bg: transparent; --btn-fg: var(--white); --btn-border: rgb(255 255 255 / 0.5); }
+.btn--ghost-light:hover { --btn-bg: rgb(255 255 255 / 0.1); --btn-border: var(--white); }
+
+.btn--sm { min-height: 40px; padding: 0.5rem 1.1rem; font-size: 0.9375rem; }
+.btn--lg { min-height: 54px; padding: 0.9rem 1.7rem; font-size: 1.0625rem; }
+.btn--block { width: 100%; }
+
+/* Hover lift, arrow nudge and green glow: only for real pointers, never on touch. */
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover { transform: translateY(-2px); }
+  .btn:active { transform: translateY(0) scale(0.97); }
+  .btn--primary:hover { box-shadow: var(--glow); }
+  .btn:hover .btn__icon--arrow { transform: translateX(3px); }
+}
+
+/* The main hero CTA gets a gentle shine that runs three times and then stops. */
+.btn--shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.28) 50%, transparent 65%);
+  transform: translateX(-120%);
+  animation: btn-shine 2.6s var(--ease-in-out) 1.6s 3 both;
+  pointer-events: none;
+}
+.btn--shine > * { position: relative; }
+@keyframes btn-shine {
+  0% { transform: translateX(-120%); }
+  45%, 100% { transform: translateX(120%); }
+}
+
+/* Plain text link with an arrow, for secondary actions. */
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--green-700);
+  border-radius: 4px;
+}
+.text-link:hover { color: var(--green-800); text-decoration: underline; }
+.text-link .btn__icon { width: 1em; height: 1em; }
+@media (hover: hover) and (pointer: fine) {
+  .text-link:hover .btn__icon--arrow { transform: translateX(3px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn, .btn__icon { transition: background-color var(--dur-ui) ease, color var(--dur-ui) ease, box-shadow var(--dur-ui) ease; }
+  .btn:hover, .btn:active { transform: none; }
+  .btn--shine::after { animation: none; display: none; }
+}

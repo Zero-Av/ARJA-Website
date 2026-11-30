@@ -1,0 +1,8 @@
+{
+  "_note": "Written by scripts/build-logo.js. Don't edit; replace the file in src/assets/logo/source/ instead.",
+  "header": "assets/logo/arja-logo.svg",
+  "footer": "assets/logo/arja-logo-white.svg",
+  "favicon": "assets/logo/favicon.png",
+  "ratio": 3.4545,
+  "colour": "#205800"
+}

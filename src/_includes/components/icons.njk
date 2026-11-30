@@ -1,0 +1,44 @@
+{#- Inline SVG icons. Usage: {% from "components/icons.njk" import icon %} {{ icon("phone", "btn__icon") }} -#}
+{% macro icon(name, cls="") -%}
+{%- if name == "whatsapp" -%}
+<svg class="{{ cls }}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M12 2.6a9.4 9.4 0 0 0-8.1 14.2L2.6 21.4l4.7-1.2A9.4 9.4 0 1 0 12 2.6z"/><path fill="currentColor" d="M9.1 7.3c-.3 0-.6.1-.9.4-.3.4-1 1-1 2.4 0 1.4 1 2.7 1.1 2.9.2.2 2 3 4.8 4.1 2.3.9 2.8.7 3.3.7.5-.1 1.6-.7 1.8-1.3.2-.7.2-1.2.2-1.3-.1-.1-.3-.2-.5-.3l-1.9-.9c-.3-.1-.4-.1-.6.1l-.8 1c-.2.2-.3.2-.6.1-.3-.1-1.1-.4-2.1-1.3-.8-.7-1.3-1.5-1.5-1.8-.1-.3 0-.4.1-.5l.4-.5.3-.5c.1-.2.1-.3 0-.5l-.9-2.1c-.2-.5-.4-.5-.6-.5h-.6z"/></svg>
+{%- elif name == "quote" -%}
+<svg class="{{ cls }}" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path fill="currentColor" d="M5 9.5C5 7.6 6.6 6 8.5 6H13v9.2c0 5.2-2.7 8.9-7.6 10.8l-1-2.4c2.9-1.4 4.3-3.5 4.4-6.1H8.5A3.5 3.5 0 0 1 5 14v-4.5zm14 0C19 7.6 20.6 6 22.5 6H27v9.2c0 5.2-2.7 8.9-7.6 10.8l-1-2.4c2.9-1.4 4.3-3.5 4.4-6.1h-.3A3.5 3.5 0 0 1 19 14v-4.5z"/></svg>
+{%- else -%}
+<svg class="{{ cls }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+{%- if name == "arrow-right" -%}<path d="M5 12h14M13 6l6 6-6 6"/>
+{%- elif name == "chevron-down" -%}<path d="M6 9l6 6 6-6"/>
+{%- elif name == "menu" -%}<path d="M4 7h16M4 12h16M4 17h16"/>
+{%- elif name == "close" -%}<path d="M6 6l12 12M18 6L6 18"/>
+{%- elif name == "phone" -%}<path d="M21.5 16.6v3a2 2 0 0 1-2.2 2 19.6 19.6 0 0 1-8.5-3 19.3 19.3 0 0 1-6-6 19.6 19.6 0 0 1-3-8.6A2 2 0 0 1 3.8 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L7.8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.6 1.8z"/>
+{%- elif name == "mail" -%}<rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="M3 6.5l9 6.5 9-6.5"/>
+{%- elif name == "map-pin" -%}<path d="M12 21.5s-7-6.1-7-11.8a7 7 0 0 1 14 0c0 5.7-7 11.8-7 11.8z"/><circle cx="12" cy="9.7" r="2.6"/>
+{%- elif name == "shield-check" -%}<path d="M12 2.8l8 3v5.7c0 4.7-3.3 8.5-8 9.7-4.7-1.2-8-5-8-9.7V5.8l8-3z"/><path d="M8.6 12l2.4 2.4 4.4-4.6"/>
+{%- elif name == "calendar" -%}<rect x="3" y="4.5" width="18" height="16.5" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>
+{%- elif name == "bank" -%}<path d="M3 21h18M5 18V10.5M9.7 18v-7.5M14.3 18v-7.5M19 18v-7.5M2.5 8.5L12 3l9.5 5.5z"/>
+{%- elif name == "target" -%}<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>
+{%- elif name == "smartphone" -%}<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M10.5 18.5h3"/>
+{%- elif name == "chart-up" -%}<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6.5"/><path d="M15.5 7.5H20V12"/>
+{%- elif name == "check" -%}<path d="M5 12.5l4.5 4.5L19 7"/>
+{%- elif name == "play" -%}<circle cx="12" cy="12" r="10"/><path d="M10 8.3v7.4l6-3.7z" fill="currentColor"/>
+{%- elif name == "download" -%}<path d="M12 3.5v12M7 10.5l5 5 5-5M4 20.5h16"/>
+{%- elif name == "file" -%}<path d="M14 2.5H6.5a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8z"/><path d="M14 2.5V8h5.5M8.5 13h7M8.5 17h5"/>
+{%- elif name == "users" -%}<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20.5c.8-3.4 3.4-5.6 6.5-5.6s5.7 2.2 6.5 5.6M16 4.6a3.5 3.5 0 0 1 0 6.8M18.2 14.9c1.8.8 3 2.6 3.4 5.6"/>
+{%- elif name == "lock" -%}<rect x="4" y="10.5" width="16" height="11" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/>
+{%- elif name == "plus" -%}<path d="M12 5v14M5 12h14"/>
+{%- elif name == "clock" -%}<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/>
+{%- elif name == "pie" -%}<path d="M21 13A9 9 0 1 1 11 3v10z"/><path d="M14.5 2.6A9 9 0 0 1 21.4 9.5h-6.9z"/>
+{%- elif name == "book" -%}<path d="M4 19V5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5 2.5 2.5 0 0 0 6.5 23H20"/>
+{%- elif name == "heart" -%}<path d="M12 20.5s-7.6-4.6-9.3-9.5C1.6 7.6 4 4 7.4 4c2 0 3.6 1.1 4.6 2.7C13 5.1 14.6 4 16.6 4 20 4 22.4 7.6 21.3 11c-1.7 4.9-9.3 9.5-9.3 9.5z"/>
+{%- elif name == "umbrella" -%}<path d="M12 3a9 9 0 0 1 9 9H3a9 9 0 0 1 9-9z"/><path d="M12 12v6.5a2.2 2.2 0 0 1-4.4 0"/>
+{%- elif name == "car" -%}<path d="M5 15.5l1.6-5.2A2 2 0 0 1 8.5 9h7a2 2 0 0 1 1.9 1.3l1.6 5.2"/><rect x="3" y="15.5" width="18" height="4" rx="1.5"/><path d="M6.5 19.5V21M17.5 19.5V21"/>
+{%- elif name == "briefcase" -%}<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 12.5h18"/>
+{%- elif name == "percent" -%}<path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>
+{%- elif name == "rupee" -%}<path d="M7 4h11M7 8.5h11M7 4h3.5a4.5 4.5 0 0 1 0 9H7l7.5 7"/>
+{%- elif name == "external" -%}<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>
+{%- elif name == "calculator" -%}<rect x="4.5" y="2.5" width="15" height="19" rx="2"/><path d="M8 6.5h8M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 14.5h.01M12 14.5h.01M15.5 14.5h.01M8.5 18h.01M12 18h.01M15.5 18h.01"/>
+{%- elif name == "pause" -%}<path d="M9 5v14M15 5v14"/>
+{%- endif -%}
+</svg>
+{%- endif -%}
+{%- endmacro %}
