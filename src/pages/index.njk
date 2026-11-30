@@ -13,7 +13,7 @@ preloadImage:
   sizes: "(min-width: 60rem) 540px, 92vw"
 eleventyComputed:
   jsonLd: |
-    {"@context":"https://schema.org","@type":["FinancialService","LocalBusiness"],"name":"{{ site.name }}","description":"{{ site.tagline }}. AMFI ARN {{ site.arn }}.","telephone":"{{ site.phones[0].tel }}","email":"{{ site.email }}","foundingDate":"{{ site.arnRegistered }}","address":{"@type":"PostalAddress","streetAddress":"{{ site.address.line1 }}, {{ site.address.line2 }}","addressLocality":"{{ site.address.city }}","addressRegion":"{{ site.address.state }}","postalCode":"{{ site.address.pin }}","addressCountry":"{{ site.address.country }}"},"areaServed":"{{ site.address.city }}"{% if site.url %},"url":"{{ site.url }}/"{% endif %}}
+    {"@context":"https://schema.org","@type":["FinancialService","LocalBusiness"],"name":"{{ site.name }}","description":"{{ site.tagline }}. AMFI ARN {{ site.arn }}.","telephone":"{{ site.phones[0].tel }}","email":"{{ site.email }}","foundingDate":"{{ site.arnRegistered }}","address":{"@type":"PostalAddress","streetAddress":"{{ site.address.line1 }}, {{ site.address.line2 }}","addressLocality":"{{ site.address.city }}","addressRegion":"{{ site.address.state }}","postalCode":"{{ site.address.pin }}","addressCountry":"{{ site.address.country }}"},"areaServed":"{{ site.address.city }}"{% if deploy.siteUrl or site.url %},"url":"{{ deploy.siteUrl or site.url }}/"{% endif %}}
 ---
 {% from "components/icons.njk" import icon %}
 {% from "components/image.njk" import img %}

@@ -5,19 +5,21 @@
 <base href="{{ baseHref }}">
 {%- endif %}
 {%- set fullTitle = (title + " | " + site.shortName) if title and not isHome else (site.name + ": " + site.tagline) %}
+{#- The live address: from the hosting build (deploy.siteUrl), or set by hand in site.json. -#}
+{%- set siteUrl = deploy.siteUrl or site.url %}
 <title>{{ fullTitle }}</title>
 <meta name="description" content="{{ description }}">
 <meta name="theme-color" content="#FFFFFF">
 <meta name="format-detection" content="telephone=no">
-{%- if site.url %}
-<link rel="canonical" href="{{ site.url }}/{{ '' if isHome else page.url | replace('/', '') }}">
+{%- if siteUrl %}
+<link rel="canonical" href="{{ siteUrl }}/{{ '' if isHome else page.url | replace('/', '') }}">
 {%- endif %}
 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{{ site.name }}">
 <meta property="og:title" content="{{ fullTitle }}">
 <meta property="og:description" content="{{ description }}">
-<meta property="og:image" content="{{ site.url }}{{ '/' if site.url }}assets/images/og/og-default.png">
+<meta property="og:image" content="{{ siteUrl }}{{ '/' if siteUrl }}assets/images/og/og-default.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">

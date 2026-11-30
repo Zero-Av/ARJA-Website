@@ -3,8 +3,9 @@ layout: layouts/base.njk
 permalink: 404.html
 title: Page not found
 description: "The page you were looking for isn't here."
-baseHref: "/"
 eleventyExcludeFromCollections: true
+eleventyComputed:
+  baseHref: "{{ deploy.basePath }}"
 ---
 {% from "components/icons.njk" import icon %}
 <section class="section not-found">

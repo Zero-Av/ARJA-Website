@@ -112,6 +112,14 @@ On any other host, create a free form at [Formspree](https://formspree.io), copy
 
 ## Deploying
 
+**GitHub Pages (set up):** the workflow in `.github/workflows/deploy-pages.yml` builds and publishes the site every time you push to `main`. The site appears at `https://<your-username>.github.io/<repo-name>/`.
+
+1. One time only: on GitHub open the repo's **Settings > Pages**, and under "Build and deployment" set **Source** to **GitHub Actions**.
+2. Push to `main`. Watch progress in the repo's **Actions** tab; a green tick means the site is live (usually within 2 minutes).
+3. To re-publish without a change, open **Actions > Deploy to GitHub Pages > Run workflow**.
+
+The build adjusts every link for the `/<repo-name>/` folder automatically. GitHub Pages can't receive form submissions, so for the contact form create a free form at [Formspree](https://formspree.io) and paste its address into `site.json` → `formAction`. To use your own domain (e.g. `www.arjainvestments.in`), add it under **Settings > Pages > Custom domain** and follow GitHub's DNS steps.
+
 **Netlify:** create a new site from this folder (or from a Git repository), set the build command to `npm run build` and the publish directory to `dist`.
 
 **Cloudflare Pages:** same settings: build command `npm run build`, output directory `dist`.
