@@ -39,11 +39,11 @@
     "message": "Hello ARJA Investments, I'd like to know more about investing in mutual funds."
   },
 
-  "signInUrl": "#sign-in-url-placeholder",
+  "signInUrl": "https://arjainvestments.investwell.app/app/#/login",
   "getStartedUrl": "#get-started-url-placeholder",
   "playStoreUrl": "#play-store-url-placeholder",
   "appStoreUrl": "#app-store-url-placeholder",
-  "_linksNote": "[PLACEHOLDER] Replace the four URLs above with your transaction platform and app store links.",
+  "_linksNote": "signInUrl is set (Investwell login). [PLACEHOLDER] Replace getStartedUrl and the two app store links with your real addresses.",
 
   "formAction": "",
   "_formNote": "Leave empty when hosting on Netlify (Netlify Forms picks the form up automatically). For Formspree, paste your form endpoint, e.g. https://formspree.io/f/xxxxxxx.",
