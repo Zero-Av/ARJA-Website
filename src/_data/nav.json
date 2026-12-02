@@ -33,7 +33,7 @@
     "policies": [
       { "label": "Privacy Policy", "href": "privacy.html" },
       { "label": "T & C", "href": "terms.html" },
-      { "label": "SID/SAI/KIM", "href": "sid-sai-kim.html" },
+      { "label": "SID/SAI/KIM", "href": "https://www.sebi.gov.in/filings/mutual-funds.html", "external": true },
       { "label": "Code of Conduct", "href": "https://www.amfiindia.com/uploads/Revised_Codeof_Conductfor_Mutual_Fund_Distributors_April2022_57d91fe1c4.pdf", "external": true }
     ],
     "legal": [
