@@ -62,8 +62,12 @@
   .wa-float:focus-visible .wa-float__tip { opacity: 1; transform: translate(0, -50%); transition-delay: 300ms; }
 }
 
-/* Lift above the footer's bottom edge on small screens so it never covers the legal links. */
+/* Near the bottom of the page on wider screens, lift clear of the footer's last line.
+   (On phones the footer has extra bottom space instead, so the button stays put.) */
 .wa-float.is-raised { translate: 0 -64px; }
+@media (max-width: 47.99rem) {
+  .wa-float.is-raised { translate: none; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .wa-float.is-pulsing::before { animation: none; }

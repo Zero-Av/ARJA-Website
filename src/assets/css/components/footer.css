@@ -53,7 +53,28 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: var(--space-3);
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
   font-size: 0.8125rem;
   color: rgb(255 255 255 / 0.55);
+}
+
+/* Privacy Policy | T & C | SID/SAI/KIM | Code of Conduct: the dividers are borders, so screen readers don't read "|".
+   Every item has a divider on its left; the list is shifted left and clipped, so whichever item
+   starts a line (first item, or one that wrapped on a phone) has its divider hidden. */
+.footer-policies { overflow: hidden; }
+.footer-policies ul { display: flex; flex-wrap: wrap; row-gap: 0.5rem; padding: 0; margin: 0 0 0 calc(-1.4rem - 1px); list-style: none; }
+.footer-policies li { display: flex; align-items: center; margin-left: 0.7rem; padding-left: 0.7rem; border-left: 1px solid rgb(255 255 255 / 0.35); line-height: 1; }
+.site-footer .footer-policies a {
+  color: var(--white);
+  font-weight: 600;
+  font-size: 0.875rem;
+  text-decoration: none;
+  border-radius: 3px;
+}
+.site-footer .footer-policies a:hover { color: var(--green-500); text-decoration: underline; }
+
+/* Phones: leave room under the last line so the floating WhatsApp button never covers it. */
+@media (max-width: 47.99rem) {
+  .site-footer { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
 }

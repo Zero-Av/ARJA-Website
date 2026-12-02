@@ -50,7 +50,13 @@
 
     <div class="footer-bottom">
       <span>&copy; {{ "" | year }} {{ site.name }}. All rights reserved.</span>
-      <span>{{ site.address.city }}, {{ site.address.state }}</span>
+      <nav class="footer-policies" aria-label="Policies and scheme documents">
+        <ul role="list">
+          {%- for item in nav.footer.policies %}
+          <li><a href="{{ item.href }}"{% if item.external %} target="_blank" rel="noopener"{% endif %}>{{ item.label }}{% if item.external %}<span class="sr-only"> (opens in a new tab)</span>{% endif %}</a></li>
+          {%- endfor %}
+        </ul>
+      </nav>
     </div>
   </div>
 </footer>

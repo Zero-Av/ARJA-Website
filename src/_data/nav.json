@@ -29,6 +29,13 @@
       { "label": "Downloads", "href": "downloads.html" },
       { "label": "Contact", "href": "contact.html" }
     ],
+    "_policiesNote": "The row of links at the very bottom of every page. Change a label or address here; 'external' opens in a new tab.",
+    "policies": [
+      { "label": "Privacy Policy", "href": "privacy.html" },
+      { "label": "T & C", "href": "terms.html" },
+      { "label": "SID/SAI/KIM", "href": "sid-sai-kim.html" },
+      { "label": "Code of Conduct", "href": "https://www.amfiindia.com/uploads/Revised_Codeof_Conductfor_Mutual_Fund_Distributors_April2022_57d91fe1c4.pdf", "external": true }
+    ],
     "legal": [
       { "label": "Disclaimer", "href": "disclaimer.html" },
       { "label": "Fees and Commission", "href": "fees-and-commission.html" },
