@@ -3,6 +3,7 @@
     { "label": "Home", "href": "index.html" },
     { "label": "Mutual Funds", "href": "mutual-funds.html" },
     { "label": "Calculators", "href": "calculators.html" },
+    { "label": "Income Tax", "href": "income-tax.html" },
     { "label": "Insurance", "href": "insurance.html" },
     { "label": "Learn", "href": "learn.html" }
   ],
