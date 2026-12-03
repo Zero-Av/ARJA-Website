@@ -16,11 +16,13 @@ intro: "Invest across 43 fund houses through one registered distributor. Start a
       <p data-reveal><span class="placeholder">[PLACEHOLDER]</span> A Systematic Investment Plan (SIP) invests a fixed amount in a mutual fund scheme at regular intervals. Start small, stay regular, and let time work for you.</p>
       <p class="mt-5" data-reveal><a class="btn btn--primary" href="{{ site.getStartedUrl }}">Start a SIP {{ icon("arrow-right", "btn__icon btn__icon--arrow") }}</a></p>
     </div>
-    <ol class="steps info-card" data-reveal>
-      <li class="steps__item"><span class="steps__num">1</span><div><h3>Choose a scheme</h3><p>Pick a fund yourself, or tell us your goal and we'll suggest options.</p></div></li>
-      <li class="steps__item"><span class="steps__num">2</span><div><h3>Set your amount and date</h3><p>Decide how much to invest each month and on which date.</p></div></li>
-      <li class="steps__item"><span class="steps__num">3</span><div><h3>Approve once, invest automatically</h3><p>Approve the bank mandate once. Your SIP runs on its own after that.</p></div></li>
-    </ol>
+    <div class="info-card steps-card" data-reveal>
+      <ol class="steps">
+        <li class="steps__item"><span class="steps__num">1</span><div><h3>Choose a scheme</h3><p>Pick a fund yourself, or tell us your goal and we'll suggest options.</p></div></li>
+        <li class="steps__item"><span class="steps__num">2</span><div><h3>Set your amount and date</h3><p>Decide how much to invest each month and on which date.</p></div></li>
+        <li class="steps__item"><span class="steps__num">3</span><div><h3>Approve once, invest automatically</h3><p>Approve the bank mandate once. Your SIP runs on its own after that.</p></div></li>
+      </ol>
+    </div>
   </div>
 </section>
 
@@ -54,10 +56,12 @@ intro: "Invest across 43 fund houses through one registered distributor. Start a
 
 <section class="section section--alt" id="fund-houses" aria-labelledby="amc-list-title">
   <div class="container">
-    {{ sectionHead("amc-list-title", "Fund houses you can invest in", "We distribute schemes from these " + (amcs | length) + " asset management companies (AMCs).", "split") }}
+    {{ sectionHead("amc-list-title", "Fund houses you can invest in", "We distribute schemes from these " + (amcs | length) + " asset management companies (AMCs). Each name opens the fund house's official website.", "split") }}
     <ul class="amc-list" data-reveal>
-      {%- for amc in amcs %}<li>{{ amc }}</li>{% endfor %}
+      {%- for amc in amcs %}
+      <li><a href="{{ amc.url }}" target="_blank" rel="noopener">{{ amc.name }}<span class="sr-only"> official website (opens in a new tab)</span>{{ icon("external", "amc-list__icon") }}</a></li>
+      {%- endfor %}
     </ul>
-    <p class="calc__note mt-5">Fund house names are trademarks of their respective owners. {{ site.riskLine }}</p>
+    <p class="calc__note mt-5">Links go to each fund house's own website, which we don't control. Fund house names are trademarks of their respective owners. {{ site.riskLine }}</p>
   </div>
 </section>

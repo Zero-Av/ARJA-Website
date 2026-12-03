@@ -1,0 +1,91 @@
+---
+layout: layouts/inner-page.njk
+permalink: income-tax.html
+title: Income tax calculator
+heading: "Income tax calculator: old vs new regime"
+crumb: Income tax calculator
+description: "Free income tax calculator for salaried employees. Compare your tax under the old and new regimes, with 80C, 80D, HRA, home loan and NPS deductions."
+intro: "For salaried employees: see your tax under both regimes side by side, and which one saves you more."
+pageCss: calculators
+pageJs: calculators
+---
+{% from "components/calc-fields.njk" import rangeField %}
+{%- set it = calculators.incomeTax %}
+{%- set L = calculators.limits %}
+
+<section class="section section--tight" aria-label="Income tax calculator">
+  <div class="container">
+    <div class="calc calc--full" data-calc="incomeTax" data-consts='{"rules": {{ it.rules | json | safe }}}'>
+      <div class="calc__inputs">
+        <div class="field-row field-row--3">
+          {{ rangeField("it-salary", "salary", "Yearly salary", it.salary, "inr", L.income, { stacked: true, noStepper: true }) }}
+          {{ rangeField("it-other", "otherIncome", "Other income", it.otherIncome, "inr", L.income, { stacked: true, noStepper: true }) }}
+          <div class="range-field range-field--stacked">
+            <div class="range-field__head">
+              <label class="range-field__label" for="it-age">Your age</label>
+              <div class="range-field__box range-field__box--select" data-choice="age">
+                <select class="range-field__select" id="it-age">
+                  <option value="0"{% if it.age == 0 %} selected{% endif %}>Below 60</option>
+                  <option value="1"{% if it.age == 1 %} selected{% endif %}>60 to 79</option>
+                  <option value="2"{% if it.age == 2 %} selected{% endif %}>80 or more</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="field-group-label">Deductions you claim <span>(count only under the old regime)</span></p>
+        <div class="field-row field-row--3">
+          {{ rangeField("it-80c", "c80", "80C: PPF, ELSS, EPF", it.c80, "inr", L.deduction, { stacked: true, noStepper: true }) }}
+          {{ rangeField("it-80d", "d80", "Health insurance (80D)", it.d80, "inr", L.deduction, { stacked: true, noStepper: true }) }}
+          {{ rangeField("it-hra", "hra", "HRA exemption", it.hra, "inr", L.deduction, { stacked: true, noStepper: true }) }}
+        </div>
+        <div class="field-row field-row--3">
+          {{ rangeField("it-home", "homeLoan", "Home loan interest", it.homeLoan, "inr", L.deduction, { stacked: true, noStepper: true }) }}
+          {{ rangeField("it-nps", "nps", "NPS (80CCD 1B)", it.nps, "inr", L.deduction, { stacked: true, noStepper: true }) }}
+          {{ rangeField("it-other-ded", "otherDeductions", "Other deductions", it.otherDeductions, "inr", L.deduction, { stacked: true, noStepper: true }) }}
+        </div>
+      </div>
+      <div class="calc__output">
+        <div class="result-hero">
+          <span class="result-hero__label" data-out="verdict">&nbsp;</span>
+          <output class="result-hero__value" data-out="saving">&nbsp;</output>
+        </div>
+        <div class="regime-bars" aria-hidden="true">
+          <div class="regime-bar" data-bar="old"><span class="regime-bar__label">Old regime</span><span class="regime-bar__track"><span class="regime-bar__fill"></span></span><span class="regime-bar__value" data-out="oldTotal"></span></div>
+          <div class="regime-bar" data-bar="new"><span class="regime-bar__label">New regime</span><span class="regime-bar__track"><span class="regime-bar__fill"></span></span><span class="regime-bar__value" data-out="newTotal"></span></div>
+        </div>
+        <table class="regime-table">
+          <caption class="sr-only">Tax under the old and new regimes</caption>
+          <thead><tr><th scope="col"><span class="sr-only">Item</span></th><th scope="col">Old regime</th><th scope="col">New regime</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Deductions, incl. standard</th><td data-out="oldDeductions"></td><td data-out="newDeductions"></td></tr>
+            <tr><th scope="row">Taxable income</th><td data-out="oldTaxable"></td><td data-out="newTaxable"></td></tr>
+            <tr><th scope="row">Tax after rebate</th><td data-out="oldTax"></td><td data-out="newTax"></td></tr>
+            <tr><th scope="row">Surcharge and cess</th><td data-out="oldCess"></td><td data-out="newCess"></td></tr>
+            <tr class="is-total"><th scope="row">Total tax</th><td data-out="oldTotal"></td><td data-out="newTotal"></td></tr>
+            <tr><th scope="row">Income after tax, a month</th><td data-out="oldMonthly"></td><td data-out="newMonthly"></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="calc__bottom">
+        <p class="calc__note">An estimate for salaried individuals, not tax advice. {{ it.rulesFor }} Includes the standard deduction, rebate, surcharge and 4% cess; doesn't cover capital gains or other special-rate income. <span class="placeholder">[PLACEHOLDER: have a tax advisor confirm the rates and limits before launch]</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--alt section--tight" aria-labelledby="it-how">
+  <div class="container split align-start">
+    <div class="prose">
+      <h2 id="it-how">How the comparison works</h2>
+      <p><strong>New regime:</strong> lower slab rates and a standard deduction of ₹{{ it.rules.new.standardDeduction | inr }}, but most other deductions aren't allowed. No tax is due if your taxable income is up to ₹{{ it.rules.new.rebateLimit | inr }}.</p>
+      <p><strong>Old regime:</strong> higher slab rates, a standard deduction of ₹{{ it.rules.old.standardDeduction | inr }}, plus deductions such as 80C (up to ₹{{ it.rules.caps.c80 | inr }}), health insurance, HRA and home loan interest. No tax is due if your taxable income is up to ₹{{ it.rules.old.rebateLimit | inr }}.</p>
+      <p>If you claim large deductions, the old regime can still work out cheaper. The calculator shows both so you can see which one suits you.</p>
+    </div>
+    <div class="info-card">
+      <h3>Saving tax with ELSS?</h3>
+      <p>Under the old regime, ELSS mutual funds count towards your 80C deduction. See how much tax an ELSS investment could save you.</p>
+      <div class="info-card__foot"><a class="btn btn--secondary" href="calculators.html#tax">Open the tax saving calculator</a></div>
+    </div>
+  </div>
+</section>

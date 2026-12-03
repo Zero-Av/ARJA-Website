@@ -1,5 +1,5 @@
 // @ts-check
-// Calculators page: seven calculators in tabs. The URL hash picks the tab
+// Calculators page: six calculators in tabs (the income tax page uses this script too, without tabs). The URL hash picks the tab
 // (calculators.html#education), so the home page goal cards can deep-link.
 import { bindCalculator } from "./ui.js";
 import { calculators } from "./definitions.js";

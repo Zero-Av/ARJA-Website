@@ -136,7 +136,7 @@ eleventyComputed:
 
             <div class="calc__foot">
               <p class="calc__note">{{ site.calcLine }}</p>
-              <a class="text-link" href="calculators.html">See all 7 calculators {{ icon("arrow-right", "btn__icon btn__icon--arrow") }}</a>
+              <a class="text-link" href="calculators.html">See all calculators {{ icon("arrow-right", "btn__icon btn__icon--arrow") }}</a>
             </div>
           </div>
         </div>
@@ -200,10 +200,10 @@ eleventyComputed:
   <div class="marquee" data-marquee data-reveal="fade">
     <div class="marquee__track">
       <ul class="marquee__list" role="list">
-        {%- for amc in amcs %}<li class="marquee__item">{{ amc }}</li>{% endfor %}
+        {%- for amc in amcs %}<li class="marquee__item">{{ amc.name }}</li>{% endfor %}
       </ul>
       <ul class="marquee__list" role="list" aria-hidden="true">
-        {%- for amc in amcs %}<li class="marquee__item">{{ amc }}</li>{% endfor %}
+        {%- for amc in amcs %}<li class="marquee__item">{{ amc.name }}</li>{% endfor %}
       </ul>
     </div>
   </div>

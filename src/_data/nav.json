@@ -18,6 +18,7 @@
     "explore": [
       { "label": "Mutual Funds", "href": "mutual-funds.html" },
       { "label": "Calculators", "href": "calculators.html" },
+      { "label": "Income tax calculator", "href": "income-tax.html" },
       { "label": "Insurance", "href": "insurance.html" },
       { "label": "Other Products", "href": "other-products.html" },
       { "label": "Learn", "href": "learn.html" },
