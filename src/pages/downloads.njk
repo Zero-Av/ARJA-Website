@@ -3,28 +3,33 @@ layout: layouts/inner-page.njk
 permalink: downloads.html
 title: Downloads
 heading: Forms and downloads
-description: "Download mutual fund forms from ARJA Investments: KYC, SIP registration, nomination and change request forms."
+description: "Download mutual fund forms from ARJA Investments: CKYC application forms, FATCA declaration, nomination and change request forms."
 intro: "The forms you're most likely to need. Not sure which one? Call or WhatsApp us and we'll help you fill it in."
 ---
 {% from "components/icons.njk" import icon %}
+{#- url: link to the form (opens in a new tab). Leave it out and the Download button stays inactive. -#}
 {%- set files = [
-  ["KYC application form (individual)", "For your first mutual fund investment"],
-  ["Common application form", "To invest in a new scheme"],
-  ["SIP registration and bank mandate form", "To start a SIP by auto-debit"],
-  ["Nomination form", "To add or change a nominee"],
-  ["Change of bank details form", "To update the bank account linked to your folio"],
-  ["Redemption request form", "To withdraw from a scheme"]
+  { name: "CKYC application form: individuals (new or change)", note: "For your KYC, or to change your KYC details. From CAMS KRA.", url: "https://camskra.com/public/assets/pdf/CAMSKRA_Individual_latest_Form.pdf" },
+  { name: "CKYC application form: non-individuals (new or change)", note: "For companies, firms, trusts and other non-individual investors. From CAMS KRA.", url: "https://camskra.com/public/assets/pdf/CAMSKRA-Non-Individual-Form.pdf" },
+  { name: "FATCA declaration form for individuals", note: "To declare your tax residency. From CAMS KRA.", url: "https://camskra.com/public/assets/pdf/FATCA-Individuals.pdf" },
+  { name: "Nomination form", note: "To add or change a nominee" },
+  { name: "Change of bank details form", note: "To update the bank account linked to your folio" },
+  { name: "Redemption request form", note: "To withdraw from a scheme" }
 ] %}
 
 <section class="section">
   <div class="container">
-    <p class="notice mb-6"><span class="placeholder">[PLACEHOLDER: upload the PDF forms to src/assets/downloads and link each one below.]</span></p>
+    <p class="notice mb-6"><span class="placeholder">[PLACEHOLDER: add links or upload PDFs to src/assets/downloads for the nomination, change of bank details and redemption forms.]</span></p>
     <ul class="file-list" data-reveal-group>
       {%- for f in files %}
       <li class="file-row" data-reveal>
         <span class="icon-tile">{{ icon("file") }}</span>
-        <span class="file-row__text"><strong>{{ f[0] }}</strong><span>{{ f[1] }}</span></span>
-        <a class="btn btn--secondary btn--sm" href="#" aria-disabled="true">{{ icon("download", "btn__icon") }} Download<span class="sr-only"> {{ f[0] }}</span></a>
+        <span class="file-row__text"><strong>{{ f.name }}</strong><span>{{ f.note }}</span></span>
+        {%- if f.url %}
+        <a class="btn btn--secondary btn--sm file-row__action" href="{{ f.url }}" target="_blank" rel="noopener">{{ icon("download", "btn__icon") }} Download<span class="sr-only"> {{ f.name }} (PDF, opens in a new tab)</span></a>
+        {%- else %}
+        <a class="btn btn--secondary btn--sm file-row__action" href="#" aria-disabled="true">{{ icon("download", "btn__icon") }} Download<span class="sr-only"> {{ f.name }}</span></a>
+        {%- endif %}
       </li>
       {%- endfor %}
     </ul>
