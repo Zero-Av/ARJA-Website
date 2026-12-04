@@ -72,6 +72,16 @@ export const calculators = {
       });
       const o = row(r.old);
       const n = row(r.new);
+      // The slab-wise panel's summary lines, after the slab rows.
+      const minus = (/** @type {number} */ x) => (x > 0 ? `− ${formatINR(x)}` : formatINR(0));
+      const steps = (/** @type {any} */ x) => ({
+        slabTax: formatINR(x.slabTax),
+        rebate: minus(x.rebate),
+        surcharge: formatINR(x.surcharge),
+        cessOnly: formatINR(x.cess),
+      });
+      const os = steps(r.old);
+      const ns = steps(r.new);
       return {
         verdict,
         saving: r.better === "same" ? formatINR(0) : `${formatINR(r.saving)} a year`,
@@ -82,10 +92,28 @@ export const calculators = {
         oldCess: o.cess, newCess: n.cess,
         oldMonthly: o.monthly, newMonthly: n.monthly,
         oldRate: o.rate, newRate: n.rate,
+        oldSlabTax: os.slabTax, newSlabTax: ns.slabTax,
+        oldRebate: os.rebate, newRebate: ns.rebate,
+        oldSurcharge: os.surcharge, newSurcharge: ns.surcharge,
+        oldCessOnly: os.cessOnly, newCessOnly: ns.cessOnly,
       };
     },
     // Comparison bars: length by total tax; the cheaper regime is marked.
+    // Slab-wise panel: one row per slab for each regime; slabs your income doesn't reach are muted.
     dom: (r, form) => {
+      for (const key of ["old", "new"]) {
+        const body = form.querySelector(`[data-slab-rows="${key}"]`);
+        if (!body) continue;
+        body.innerHTML = r[key].slabs
+          .map((/** @type {any} */ s) => {
+            // Slab edges in lakh ("₹2.5 lakh"), the way slabs are usually written; short enough for phones.
+            const lakh = (/** @type {number} */ x) => `₹${Number((x / 100000).toFixed(2))} lakh`;
+            const range = s.to == null ? `Above ${lakh(s.from)}` : s.from === 0 ? `Up to ${lakh(s.to)}` : `${lakh(s.from)} – ${lakh(s.to)}`;
+            const rate = s.rate === 0 ? "Nil" : `${Math.round(s.rate * 1000) / 10}%`;
+            return `<tr${s.amount > 0 ? "" : ' class="is-empty"'}><th scope="row">${range}</th><td>${rate}</td><td>${formatINR(s.amount)}</td><td>${formatINR(s.tax)}</td></tr>`;
+          })
+          .join("");
+      }
       const max = Math.max(r.old.total, r.new.total, 1);
       for (const key of ["old", "new"]) {
         const bar = /** @type {HTMLElement | null} */ (form.querySelector(`[data-bar="${key}"]`));

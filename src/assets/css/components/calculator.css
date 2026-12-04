@@ -361,6 +361,36 @@
   .calc__table th:last-child, .calc__table td:last-child { padding-right: 1rem; }
 }
 
+/* Slab-wise tax (income tax page): old and new regime side by side inside the opening panel.
+   Scoped under .calc__table to override the year-by-year table's cell styles. */
+.slab-calc { display: grid; gap: 1.5rem; align-items: start; padding: 1rem 1.25rem 1.25rem; }
+.calc__table[open] .slab-calc { animation: table-in 200ms ease both; }
+@media (min-width: 60rem) {
+  .slab-calc { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 2.5rem; }
+}
+.calc__table .slab-calc__table { font-size: 0.875rem; }
+.calc__table .slab-calc__table caption { caption-side: top; text-align: left; padding-bottom: 0.4rem; font-weight: 700; color: var(--black); }
+.calc__table .slab-calc__table th, .calc__table .slab-calc__table td { padding: 0.4rem 0.6rem; line-height: 1.35; }
+.calc__table .slab-calc__table th { white-space: normal; }
+.calc__table .slab-calc__table thead th { position: static; font-size: 0.8125rem; vertical-align: bottom; }
+.calc__table .slab-calc__table tbody th { font-weight: 400; color: var(--grey-600); }
+.calc__table .slab-calc__table tbody tr:last-child td,
+.calc__table .slab-calc__table tbody tr:last-child th { border-bottom: 1px solid var(--line); }
+.calc__table .slab-calc__table .is-empty th,
+.calc__table .slab-calc__table .is-empty td { color: var(--grey-500); font-weight: 400; }
+.calc__table .slab-calc__table tfoot th { text-align: left; font-weight: 400; color: var(--grey-600); }
+.calc__table .slab-calc__table tfoot td { color: var(--black); font-weight: 600; }
+.calc__table .slab-calc__table .is-sum th,
+.calc__table .slab-calc__table .is-sum td { border-top: 1.5px solid var(--line-strong); color: var(--black); font-weight: 600; }
+.calc__table .slab-calc__table .is-total th,
+.calc__table .slab-calc__table .is-total td { background: var(--green-50); border-bottom: 0; color: var(--black); font-weight: 700; }
+.slab-calc__table .is-total span { font-size: 0.75rem; font-weight: 400; color: var(--grey-600); }
+@media (max-width: 37.49rem) {
+  .slab-calc { padding-inline: 0.5rem; }
+  .calc__table .slab-calc__table th, .calc__table .slab-calc__table td { padding-inline: 0.4rem; font-size: 0.8125rem; }
+  .calc__table .slab-calc__table caption { padding-left: 0.4rem; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .chart__svg--grow .chart__bar { animation: none; }
   .chart__svg--grow .chart__real { animation: none; }

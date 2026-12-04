@@ -186,6 +186,22 @@ export function slabTax(/** @type {number} */ income, /** @type {Slabs} */ slabs
 }
 
 /**
+ * The same calculation, one row per slab: the slab's range, its rate, how much of
+ * `income` falls in it and the tax on that part. Every slab is listed, even unused ones.
+ * @returns {Array<{ from: number, to: number | null, rate: number, amount: number, tax: number }>}
+ */
+export function slabBreakdown(/** @type {number} */ income, /** @type {Slabs} */ slabs) {
+  let from = 0;
+  return slabs.map(([to, rate]) => {
+    const top = to == null ? income : Math.min(income, to);
+    const amount = Math.max(0, top - from);
+    const row = { from, to, rate, amount, tax: amount * rate };
+    from = to == null ? from : to;
+    return row;
+  });
+}
+
+/**
  * Tax under one regime: slab tax, rebate (with marginal relief where the regime has it),
  * surcharge (with marginal relief at each threshold), then health and education cess.
  * @param {number} taxable
@@ -220,7 +236,7 @@ function regimeTax(taxable, r, ageKey, rules, regime) {
 
   const cess = ((afterRebate + surcharge) * rules.cess) / 100;
   const total = Math.round((afterRebate + surcharge + cess) / 10) * 10; // rounded to the nearest ₹10
-  return { taxable, slabTax: tax, rebate, tax: afterRebate, surcharge, cess, total };
+  return { taxable, slabs: slabBreakdown(taxable, slabs), slabTax: tax, rebate, tax: afterRebate, surcharge, cess, total };
 }
 
 /**

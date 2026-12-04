@@ -10,8 +10,25 @@ pageCss: calculators
 pageJs: calculators
 ---
 {% from "components/calc-fields.njk" import rangeField %}
+{% from "components/icons.njk" import icon %}
 {%- set it = calculators.incomeTax %}
 {%- set L = calculators.limits %}
+
+{#- One regime's tax, slab by slab. The slab rows are filled in by the calculator script. -#}
+{% macro slabTable(key, title, cess) -%}
+<table class="slab-calc__table">
+  <caption>{{ title }}</caption>
+  <thead><tr><th scope="col">Income slab</th><th scope="col">Rate</th><th scope="col">Income in slab</th><th scope="col">Tax</th></tr></thead>
+  <tbody data-slab-rows="{{ key }}"></tbody>
+  <tfoot>
+    <tr class="is-sum"><th scope="row" colspan="2">Taxable income and tax on slabs</th><td data-out="{{ key }}Taxable"></td><td data-out="{{ key }}SlabTax"></td></tr>
+    <tr><th scope="row" colspan="3">Less rebate (section 87A)</th><td data-out="{{ key }}Rebate"></td></tr>
+    <tr><th scope="row" colspan="3">Add surcharge</th><td data-out="{{ key }}Surcharge"></td></tr>
+    <tr><th scope="row" colspan="3">Add health and education cess ({{ cess }}%)</th><td data-out="{{ key }}CessOnly"></td></tr>
+    <tr class="is-total"><th scope="row" colspan="3">Total tax <span>(rounded to the nearest ₹10)</span></th><td data-out="{{ key }}Total"></td></tr>
+  </tfoot>
+</table>
+{%- endmacro %}
 
 <section class="section section--tight" aria-label="Income tax calculator">
   <div class="container">
@@ -68,6 +85,16 @@ pageJs: calculators
         </table>
       </div>
       <div class="calc__bottom">
+        <details class="calc__table">
+          <summary>
+            <span class="calc__table-title">{{ icon("percent") }}See the slab-wise tax calculation</span>
+            {{ icon("chevron-down", "calc__table-chevron") }}
+          </summary>
+          <div class="slab-calc">
+            {{ slabTable("old", "Old regime", it.rules.cess) }}
+            {{ slabTable("new", "New regime", it.rules.cess) }}
+          </div>
+        </details>
         <p class="calc__note">An estimate for salaried individuals, not tax advice. {{ it.rulesFor }} Includes the standard deduction, rebate, surcharge and 4% cess; doesn't cover capital gains or other special-rate income. <span class="placeholder">[PLACEHOLDER: have a tax advisor confirm the rates and limits before launch]</span></p>
       </div>
     </div>

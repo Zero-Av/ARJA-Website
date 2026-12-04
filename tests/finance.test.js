@@ -15,6 +15,7 @@ import {
   retirementPlan,
   taxSaving,
   slabTax,
+  slabBreakdown,
   incomeTax,
   formatINR,
   formatCompact,
@@ -129,6 +130,26 @@ test("slab tax adds each band", () => {
   assert.equal(slabTax(1300000, rules.new.slabs.below60), 75000);
   // Old regime, ₹8,00,000 taxable: 12,500 + 60,000 = 72,500
   assert.equal(slabTax(800000, rules.old.slabs.below60), 72500);
+});
+
+test("slab-wise breakdown lists every slab and adds up", () => {
+  // New regime, ₹13,00,000 taxable: 4L nil, 4L at 5%, 4L at 10%, 1L at 15%, then nothing
+  const rows = slabBreakdown(1300000, rules.new.slabs.below60);
+  assert.equal(rows.length, rules.new.slabs.below60.length);
+  assert.deepEqual(rows.map((r) => r.amount), [400000, 400000, 400000, 100000, 0, 0, 0]);
+  assert.deepEqual(rows.map((r) => r.tax), [0, 20000, 40000, 15000, 0, 0, 0]);
+  assert.deepEqual([rows[0].from, rows[0].to, rows[6].from, rows[6].to], [0, 400000, 2400000, null]);
+  // The rows always add up to the taxable income and the slab tax, for both regimes and all ages
+  for (const income of [0, 250000, 777777, 1500000, 6000000]) {
+    for (const slabs of [...Object.values(rules.old.slabs), rules.new.slabs.below60]) {
+      const b = slabBreakdown(income, slabs);
+      near(b.reduce((s, r) => s + r.amount, 0), income, 0.001);
+      near(b.reduce((s, r) => s + r.tax, 0), slabTax(income, slabs), 0.001);
+    }
+  }
+  // The calculator result carries the breakdown, matching its slab tax
+  const r = tax({ salary: 1375000 });
+  near(r.new.slabs.reduce((s, x) => s + x.tax, 0), r.new.slabTax, 0.001);
 });
 
 test("new regime: no tax up to ₹12 lakh taxable (₹12.75 lakh salary)", () => {
