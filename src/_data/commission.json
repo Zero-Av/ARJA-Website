@@ -1,0 +1,18 @@
+{
+  "_note": "Trail commission ranges shown on the Fees and Commission page. Update the ranges and reviewedOn (YYYY-MM-DD) whenever fund houses send new brokerage structures. Source for the December 2026 figures: Bajaj Broking's published MF commission disclosure (file dated September 2026), checked against Motilal Oswal's Jan-Mar 2026 disclosure. On 4 Dec 2026 the owner set the upper limit for ELSS, Equity and Thematic / Sector to 1.85%. Confirm against ARJA's own AMC brokerage statements.",
+  "reviewedOn": "2026-12-04",
+  "rows": [
+    { "type": "Liquid / Ultra Short Term Funds", "range": "0.01% – 0.80%" },
+    { "type": "Short Term Income Funds", "range": "0.15% – 0.80%" },
+    { "type": "Income Funds", "range": "0.06% – 1.30%" },
+    { "type": "Gilt Funds", "range": "0.08% – 0.90%" },
+    { "type": "Hybrid Funds", "range": "0.21% – 1.50%" },
+    { "type": "Arbitrage Funds", "range": "0.10% – 0.63%" },
+    { "type": "Fund of Funds", "range": "0.04% – 1.00%" },
+    { "type": "ELSS", "range": "0.45% – 1.85%" },
+    { "type": "Index Funds", "range": "0.03% – 0.75%" },
+    { "type": "Equity Funds", "range": "0.10% – 1.85%" },
+    { "type": "Thematic / Sector Funds", "range": "0.10% – 1.85%" },
+    { "type": "Fixed Maturity Plans", "range": "Variable" }
+  ]
+}

@@ -3,17 +3,35 @@ layout: layouts/inner-page.njk
 permalink: fees-and-commission.html
 title: Fees and Commission
 heading: Fees and commission
-description: "How ARJA Investments, an AMFI-registered mutual fund distributor (ARN 34180), is paid: commission disclosure for regular-plan investments."
+description: "How ARJA Investments, an AMFI-registered mutual fund distributor (ARN 34180), is paid: trail commission ranges by scheme type for regular-plan investments."
 intro: "How we are paid, in plain words."
 ---
 <section class="section">
   <div class="container">
     <div class="prose">
-      <p class="notice"><span class="placeholder">[PLACEHOLDER: replace with your actual commission disclosure and confirm before launch.]</span></p>
       <h2>How we are paid</h2>
-      <p>As an AMFI-registered mutual fund distributor (ARN {{ site.arn }}), we may receive commission from mutual fund houses (AMCs) on investments made through us in the regular plans of their schemes. This commission is included in the scheme's expense ratio.</p>
+      <p>As an AMFI-registered mutual fund distributor (ARN {{ site.arn }}), we may receive commission from mutual fund houses (AMCs) on investments made through us in the regular plans of their schemes. This commission is paid as trail, a yearly percentage of the value of your investment, and it is included in the scheme's expense ratio.</p>
+
+      <h2>Commission disclosure</h2>
+      <p>As required by SEBI circular SEBI/IMD/CIR No. 4/168230/09, the table below shows the range of trail commission we may receive from fund houses, by type of scheme, including GST.</p>
+      <div class="data-table">
+        <table>
+          <caption class="sr-only">Trail commission range by scheme type</caption>
+          <thead>
+            <tr><th scope="col">Scheme type</th><th scope="col">Trail, 1st year onwards</th></tr>
+          </thead>
+          <tbody>
+            {%- for row in commission.rows %}
+            <tr><th scope="row">{{ row.type }}</th><td>{{ row.range }}</td></tr>
+            {%- endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="data-table__note">Rates differ between fund houses and schemes, and fund houses revise them from time to time. Ranges last reviewed on {{ commission.reviewedOn | longDate }}.</p>
+
       <h2>Direct plans</h2>
       <p>Every scheme also has a direct plan, which you can invest in directly with the fund house. Direct plans pay no distributor commission and have a lower expense ratio.</p>
+
       <h2>Details on request</h2>
       <p>Details of the commission we receive from each fund house, for the schemes you invest in, are available on request. Call us on <a href="tel:{{ site.phones[0].tel }}">{{ site.phones[0].label }}</a> or email <a href="mailto:{{ site.email }}">{{ site.email }}</a>.</p>
       <p>We do not charge you a separate fee for distributing mutual funds.</p>
