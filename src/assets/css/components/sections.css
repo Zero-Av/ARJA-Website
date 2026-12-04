@@ -237,8 +237,10 @@
 .not-found__actions { margin-top: var(--space-6); gap: var(--space-4); }
 
 /* ---- Split media block (text beside image) ---------------------------- */
-.split { display: grid; gap: var(--space-7); align-items: center; }
+.split { display: grid; gap: var(--space-6); align-items: center; }
+/* The grid gap already separates a heading from what sits beside or below it. */
+.split > .section-head { margin-bottom: 0; }
 @media (min-width: 60rem) {
-  .split { grid-template-columns: 1fr 1fr; }
+  .split { grid-template-columns: 1fr 1fr; gap: var(--space-7); }
   .split--reverse > :first-child { order: 2; }
 }
