@@ -19,8 +19,76 @@ const outDir = join(root, "src/assets/images/generated");
  * @property {number[]} widths      output widths (never larger than the source)
  * @property {number} [quality]     WebP quality
  * @property {(img: sharp.Sharp) => sharp.Sharp} [grade]  optional colour grade
+ * @property {(data: Buffer, info: {width:number, height:number, channels:number}) => void} [pixels]
+ *                                  optional per-pixel edit, after grade, at the original's size
+ * @property {number} [upscale]     enlarge a small original by this factor first (Lanczos, then
+ *                                  light noise smoothing and sharpening), so sharp screens get detail
  * @property {{left:number, top:number, width:number, height:number}} [crop]
  */
+
+/**
+ * Darken only strongly coloured pixels, in proportion to how colourful they are. Greys (chroma
+ * below `from`) are left exactly as they are, so black-and-white parts of a photo stay untouched.
+ */
+function deepenColour(/** @type {Buffer} */ data, /** @type {number} */ channels, { from = 32, to = 115, darken = 0.18 } = {}) {
+  for (let i = 0; i < data.length; i += channels) {
+    const r = data[i], g = data[i + 1], b = data[i + 2];
+    const t = Math.min(1, Math.max(0, (Math.max(r, g, b) - Math.min(r, g, b) - from) / (to - from)));
+    if (t === 0) continue;
+    const f = 1 - darken * t;
+    data[i] = r * f;
+    data[i + 1] = g * f;
+    data[i + 2] = b * f;
+  }
+}
+
+const smoothstep = (/** @type {number} */ a, /** @type {number} */ b, /** @type {number} */ x) => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+
+/** Warm skin tones by brightness (0-255): deep brown shadows to light, warm highlights. */
+const SKIN = [[0, [28, 16, 12]], [60, [94, 56, 38]], [130, [170, 112, 78]], [190, [222, 166, 128]], [235, [246, 212, 186]], [255, [252, 234, 220]]];
+
+/**
+ * Colour the black-and-white parts of a photo with skin tones that follow their light and shade
+ * (a gradient map on brightness). Only grey pixels change; coloured ones are left alone. `keep`
+ * is an area to leave grey (a jar), given as straight sides, a top and a base that curves down
+ * to `base + sag` in the middle.
+ * @param {Buffer} data
+ * @param {{width:number, height:number, channels:number}} info
+ * @param {{keep: {x0:number, x1:number, top:number, base:number, sag:number}, amount?: number}} opts
+ */
+function colourSkin(data, { width, height, channels }, { keep, amount = 0.9 }) {
+  const tone = (/** @type {number} */ l) => {
+    for (let k = 1; k < SKIN.length; k++) {
+      const [l1, c1] = SKIN[k];
+      if (l > l1 && k < SKIN.length - 1) continue;
+      const [l0, c0] = SKIN[k - 1];
+      const t = Math.min(1, (l - l0) / (l1 - l0));
+      return c0.map((v, j) => v + (c1[j] - v) * t);
+    }
+    return SKIN[SKIN.length - 1][1];
+  };
+  const cx = (keep.x0 + keep.x1) / 2, half = (keep.x1 - keep.x0) / 2;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = (y * width + x) * channels;
+      const r = data[i], g = data[i + 1], b = data[i + 2];
+      const grey = 1 - smoothstep(8, 22, Math.max(r, g, b) - Math.min(r, g, b));
+      if (grey === 0) continue;
+      const u = Math.min(1, Math.abs(x - cx) / half);
+      const bottom = keep.base + keep.sag * Math.sqrt(1 - u * u);
+      const inside = smoothstep(-3, 3, Math.min(x - keep.x0, keep.x1 - x, y - keep.top, bottom - y));
+      const w = grey * (1 - inside) * amount;
+      if (w === 0) continue;
+      const c = tone(0.2126 * r + 0.7152 * g + 0.0722 * b);
+      data[i] = r + (c[0] - r) * w;
+      data[i + 1] = g + (c[1] - g) * w;
+      data[i + 2] = b + (c[2] - b) * w;
+    }
+  }
+}
 
 /** @type {Job[]} */
 const jobs = [
@@ -70,10 +138,28 @@ const jobs = [
     quality: 68,
     crop: { left: 96, top: 0, width: 1824, height: 554 },
   },
+
+  // 11. Mutual Funds header: jar of coins in a hand. The beige and yellow are turned to the brand
+  //     greens: a hue shift makes the background pale green (#DFF0CF), then the yellow circle is
+  //     deepened to the chart green (#85BF5C). The black-and-white hand is given a warm skin tone;
+  //     the jar, label and coins stay as they are (outline measured on the 736 px original).
+  //     The original is only 736 px wide, so it is upscaled 2x for sharp and high-DPI screens.
+  {
+    name: "mf-jar",
+    widths: [736, 1104, 1472],
+    quality: 86,
+    upscale: 2,
+    grade: (img) => img.modulate({ hue: 40, brightness: 1.03 }),
+    pixels: (data, info) => {
+      deepenColour(data, info.channels);
+      colourSkin(data, info, { keep: { x0: 258, x1: 458, top: 70, base: 300, sag: 34 } });
+    },
+  },
 ];
 
 await mkdir(outDir, { recursive: true });
 const sources = await readdir(srcDir);
+const scriptTime = (await stat(fileURLToPath(import.meta.url))).mtimeMs;
 
 /** Rebuild only when the output is missing or older than the source (fast dev loop). */
 async function isFresh(/** @type {string} */ out, /** @type {number} */ srcTime) {
@@ -92,9 +178,11 @@ for (const job of jobs) {
     continue;
   }
   const input = join(srcDir, file);
-  const srcTime = (await stat(input)).mtimeMs;
+  // Also rebuild when this script changes (a new grade or size), not only when the photo does.
+  const srcTime = Math.max((await stat(input)).mtimeMs, scriptTime);
   const meta = await sharp(input).metadata();
-  const srcWidth = job.crop ? job.crop.width : meta.width ?? 0;
+  const baseWidth = job.crop ? job.crop.width : meta.width ?? 0;
+  const srcWidth = baseWidth * (job.upscale ?? 1);
 
   for (const w of job.widths) {
     const width = Math.min(w, srcWidth);
@@ -103,6 +191,20 @@ for (const job of jobs) {
     let img = sharp(input);
     if (job.crop) img = img.extract(job.crop);
     if (job.grade) img = job.grade(img);
+    if (job.pixels) {
+      const { data, info } = await img.raw().toBuffer({ resolveWithObject: true });
+      job.pixels(data, info);
+      img = sharp(data, { raw: { width: info.width, height: info.height, channels: info.channels } });
+    }
+    if (job.upscale) {
+      const { data, info } = await img
+        .resize({ width: srcWidth, kernel: "lanczos3" })
+        .median(3)
+        .sharpen({ sigma: 1.8, m1: 1.4, m2: 4.5 })
+        .raw()
+        .toBuffer({ resolveWithObject: true });
+      img = sharp(data, { raw: { width: info.width, height: info.height, channels: info.channels } });
+    }
     await img.resize({ width, withoutEnlargement: true }).webp({ quality: job.quality ?? 72, effort: 5 }).toFile(out);
     written++;
   }

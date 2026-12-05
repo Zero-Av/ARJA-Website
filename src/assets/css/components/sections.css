@@ -31,6 +31,31 @@
 @media (max-width: 47.99rem) {
   .page-hero::before { width: 236px; opacity: 0.55; }
 }
+/* Title band with a photo on the right (Mutual Funds). The photo fades into the band on its left
+   edge, and the text column stops short of it so nothing is printed over the picture. */
+.page-hero--media::before { display: none; }
+.page-hero__media {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 42%;
+  pointer-events: none;
+}
+.page-hero__media img { width: 100%; height: 100%; object-fit: cover; object-position: 45% 50%; }
+.page-hero__media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--off-white) 0%, rgb(246 248 244 / 0) 40%);
+}
+.page-hero--media .page-hero__inner { max-width: min(46rem, 62%); }
+/* Phones: the photo becomes a full-width picture at the top of the band, fading into it below. */
+@media (max-width: 47.99rem) {
+  .page-hero--media { padding-top: 0; }
+  .page-hero__media { position: relative; inset: auto; width: 100%; height: 12.5rem; margin-bottom: var(--space-5); }
+  .page-hero__media img { object-position: 50% 15%; }
+  .page-hero__media::after { background: linear-gradient(180deg, rgb(246 248 244 / 0) 60%, var(--off-white) 100%); }
+  .page-hero--media .page-hero__inner { max-width: none; }
+}
 
 /* ---- Closing CTA band ------------------------------------------------- */
 /* Compact band: text left and buttons right on wide screens, a slim address line beneath. */

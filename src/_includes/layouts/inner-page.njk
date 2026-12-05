@@ -1,7 +1,15 @@
 ---
 layout: layouts/base.njk
 ---
-<section class="page-hero">
+{% from "components/image.njk" import img %}
+{#- heroImage (optional, in a page's front matter): a decorative photo on the right of the title band.
+    { name, widths, sizes, width, height } as for img(); see scripts/build-images.js. -#}
+<section class="page-hero{% if heroImage %} page-hero--media{% endif %}">
+  {%- if heroImage %}
+  <div class="page-hero__media" aria-hidden="true">
+    {{ img(heroImage.name, heroImage.widths, heroImage.sizes, "", heroImage.width, heroImage.height, { eager: true }) }}
+  </div>
+  {%- endif %}
   <div class="container">
     <div class="page-hero__inner">
       <nav class="breadcrumb" aria-label="Breadcrumb">
