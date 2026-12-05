@@ -20,3 +20,25 @@
 .contact__form-card h2 { font-size: var(--step-2); }
 .contact__form-lede { margin-top: var(--space-2); margin-bottom: var(--space-5); font-size: 0.9375rem; }
 .contact-form { display: grid; gap: var(--space-5); }
+
+/* Grievance redressal matrix: under the contact details, beside the form. */
+.contact__details { container-type: inline-size; }
+.grievance { margin-top: var(--space-6); }
+.grievance__title { margin-bottom: var(--space-2); font-size: var(--step-2); } /* same size as "Send us a message" */
+.grievance__note { margin-bottom: var(--space-3); font-size: 0.9375rem; }
+.grievance-table { background: var(--white); }
+.grievance-table table { font-size: 0.9375rem; }
+.grievance-table th, .grievance-table td { padding-inline: 0.75rem; white-space: nowrap; }
+.grievance-table tbody th, .grievance-table td { padding-block: 0.6rem; }
+.grievance-table td { font-weight: 500; }
+/* When the column is too narrow for three columns (phones, and windows just above the
+   two-column switch), each level becomes a row with the email above the phone.
+   The markup carries explicit table roles so screen readers still read it as a table. */
+@container (max-width: 30rem) {
+  .grievance-table table, .grievance-table tbody { display: block; }
+  .grievance-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .grievance-table tr { display: grid; grid-template-columns: auto 1fr; gap: 0.2rem 1rem; padding-block: 0.75rem; border-bottom: 1px solid var(--line); }
+  .grievance-table tbody tr:last-child { border-bottom: 0; }
+  .grievance-table tbody th { grid-row: span 2; padding: 0 0 0 0.85rem; border: 0; }
+  .grievance-table td { padding: 0 0.85rem 0 0; border: 0; white-space: normal; overflow-wrap: anywhere; }
+}

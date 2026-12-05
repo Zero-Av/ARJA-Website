@@ -48,10 +48,33 @@ hideCta: true
           <span class="icon-tile">{{ icon("clock") }}</span>
           <div>
             <h2>Office hours</h2>
-            <p>{{ site.hours }} <span class="placeholder">[PLACEHOLDER: confirm]</span></p>
+            <p>{{ site.hours }}</p>
           </div>
         </li>
       </ul>
+
+      {#- Grievance redressal matrix (contacts in site.json → grievance). -#}
+      <div class="grievance" data-reveal>
+        <h2 class="grievance__title" id="grievance-title">Grievance redressal matrix</h2>
+        <p class="grievance__note">Have a complaint? Contact Level 1 first. If it isn't resolved, take it to Level 2, and then to Level 3.</p>
+        <div class="data-table grievance-table">
+          <table role="table" aria-labelledby="grievance-title">
+            <thead role="rowgroup">
+              <tr role="row"><th scope="col" role="columnheader">Level</th><th scope="col" role="columnheader">Email</th><th scope="col" role="columnheader">Phone</th></tr>
+            </thead>
+            <tbody role="rowgroup">
+              {%- for g in site.grievance %}
+              {%- set ph = g.phone or site.phones[0] %}
+              <tr role="row">
+                <th scope="row" role="rowheader">{{ g.level }}</th>
+                <td role="cell">{% if g.email %}<a href="mailto:{{ g.email }}">{{ g.email }}</a>{% else %}<span class="placeholder">[PLACEHOLDER: {{ g.level }} email]</span>{% endif %}</td>
+                <td role="cell"><a href="tel:{{ ph.tel }}">{{ ph.label }}</a></td>
+              </tr>
+              {%- endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
 
     <div class="contact__form-card" data-reveal>

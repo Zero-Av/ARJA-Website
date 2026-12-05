@@ -24,8 +24,15 @@
     { "label": "+91 94150 41212", "tel": "+919415041212" }
   ],
   "email": "arjfinancial@gmail.com",
-  "hours": "Monday to Saturday, 10 am to 6 pm",
-  "_hoursNote": "[PLACEHOLDER] Confirm office hours.",
+  "hours": "Monday to Saturday, 10:30 am to 7:30 pm",
+  "_hoursNote": "Times confirmed by the owner (Dec 2026). The days were not stated separately; the owner corrected only the times.",
+
+  "grievance": [
+    { "level": "Level 1", "email": "arjfinancial@gmail.com" },
+    { "level": "Level 2", "email": "" },
+    { "level": "Level 3", "email": "" }
+  ],
+  "_grievanceNote": "Grievance redressal matrix on the Contact page. [PLACEHOLDER] Add the Level 2 and Level 3 emails (an empty email shows a placeholder). Without a \"phone\": { \"label\", \"tel\" } of its own, a level shows the main company number (first in phones).",
 
   "whatsapp": {
     "number": "919026068150",

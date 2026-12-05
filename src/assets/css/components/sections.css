@@ -2,7 +2,7 @@
 .page-hero {
   position: relative;
   overflow: hidden;
-  padding-block: clamp(3rem, 2rem + 4vw, 5rem) clamp(2.5rem, 1.8rem + 3vw, 4rem);
+  padding-block: clamp(1.75rem, 1rem + 2.5vw, 3rem) clamp(1.5rem, 1rem + 2vw, 2.5rem); /* ~48 / 40 px on a laptop, 28 / 24 px on a phone */
   background: var(--off-white);
   border-bottom: 1px solid var(--line);
 }
@@ -24,8 +24,8 @@
 }
 .page-hero__inner { position: relative; max-width: 46rem; }
 .page-hero h1 { font-size: clamp(2rem, 1.5rem + 2vw, 3rem); }
-.page-hero p { margin-top: var(--space-4); font-size: var(--step-1); line-height: 1.55; }
-.breadcrumb { display: flex; gap: 0.5rem; font-size: var(--step--1); color: var(--grey-500); margin-bottom: var(--space-4); }
+.page-hero p { margin-top: var(--space-3); font-size: var(--step-1); line-height: 1.55; }
+.breadcrumb { display: flex; gap: 0.5rem; font-size: var(--step--1); color: var(--grey-500); margin-bottom: var(--space-3); }
 .breadcrumb a { color: var(--grey-500); text-decoration: none; }
 .breadcrumb a:hover { color: var(--green-700); text-decoration: underline; }
 @media (max-width: 47.99rem) {

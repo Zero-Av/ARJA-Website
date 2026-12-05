@@ -20,17 +20,17 @@
 .calc-hero__inner {
   display: flex;
   justify-content: flex-end;
-  padding-block: clamp(3rem, 2rem + 5vw, 6rem);
+  padding-block: clamp(1.75rem, 1rem + 2.5vw, 3rem) clamp(1.5rem, 1rem + 2vw, 2.5rem); /* as the other title bands */
 }
 .calc-hero__copy { max-width: 30rem; }
 .calc-hero h1 { font-size: clamp(2rem, 1.5rem + 2vw, 3rem); }
-.calc-hero p { margin-top: var(--space-4); font-size: var(--step-1); line-height: 1.55; }
+.calc-hero p { margin-top: var(--space-3); font-size: var(--step-1); line-height: 1.55; }
 
 @media (max-width: 47.99rem) {
   /* On phones the photo sits on top as a strip; the copy goes below it on white. */
   .calc-hero { background: var(--white); }
   .calc-hero__img { position: static; height: 150px; object-position: 10% 60%; }
-  .calc-hero__inner { padding-block: var(--space-6) var(--space-5); }
+  .calc-hero__inner { padding-block: var(--space-5); }
 }
 
 /* ---- Tabs ------------------------------------------------------------ */
