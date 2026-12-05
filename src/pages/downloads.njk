@@ -3,29 +3,30 @@ layout: layouts/inner-page.njk
 permalink: downloads.html
 title: Downloads
 heading: Forms and downloads
-description: "Download mutual fund forms from ARJA Investments: CKYC application forms, FATCA declaration, nomination and change request forms."
+description: "Download mutual fund forms from ARJA Investments: CKYC application forms, FATCA declaration, and service request forms from CAMS and KFintech."
 intro: "The forms you're most likely to need. Not sure which one? Call or WhatsApp us and we'll help you fill it in."
 ---
 {% from "components/icons.njk" import icon %}
-{#- url: link to the form (opens in a new tab). Leave it out and the Download button stays inactive. -#}
+{#- url: link to the form (opens in a new tab). Leave it out and the Download button stays inactive.
+    page: true when the link is a web page listing forms (button reads "View forms"), not a PDF. -#}
 {%- set files = [
   { name: "CKYC application form: individuals (new or change)", note: "For your KYC, or to change your KYC details. From CAMS KRA.", url: "https://camskra.com/public/assets/pdf/CAMSKRA_Individual_latest_Form.pdf" },
   { name: "CKYC application form: non-individuals (new or change)", note: "For companies, firms, trusts and other non-individual investors. From CAMS KRA.", url: "https://camskra.com/public/assets/pdf/CAMSKRA-Non-Individual-Form.pdf" },
   { name: "FATCA declaration form for individuals", note: "To declare your tax residency. From CAMS KRA.", url: "https://camskra.com/public/assets/pdf/FATCA-Individuals.pdf" },
-  { name: "Nomination form", note: "To add or change a nominee" },
-  { name: "Change of bank details form", note: "To update the bank account linked to your folio" },
-  { name: "Redemption request form", note: "To withdraw from a scheme" }
+  { name: "CAMS service request forms", note: "Nomination, bank account changes, PAN and contact updates, SIP cancellation and more, for funds serviced by CAMS.", url: "https://www.camsonline.com/Investors/Service-requests/Service-Request-Forms", page: true },
+  { name: "KFintech service request forms", note: "Nomination, bank account registration, redemption, PAN and contact updates and more, for funds serviced by KFintech.", url: "https://mfs.kfintech.com/mfs/Generalpages/Download%20Forms.aspx?frm=iC", page: true }
 ] %}
 
 <section class="section">
   <div class="container">
-    <p class="notice mb-6"><span class="placeholder">[PLACEHOLDER: add links or upload PDFs to src/assets/downloads for the nomination, change of bank details and redemption forms.]</span></p>
     <ul class="file-list" data-reveal-group>
       {%- for f in files %}
       <li class="file-row" data-reveal>
         <span class="icon-tile">{{ icon("file") }}</span>
         <span class="file-row__text"><strong>{{ f.name }}</strong><span>{{ f.note }}</span></span>
-        {%- if f.url %}
+        {%- if f.url and f.page %}
+        <a class="btn btn--secondary btn--sm file-row__action" href="{{ f.url }}" target="_blank" rel="noopener">{{ icon("external", "btn__icon") }} View forms<span class="sr-only"> on the {{ f.name | replace(" service request forms", "") }} website (opens in a new tab)</span></a>
+        {%- elif f.url %}
         <a class="btn btn--secondary btn--sm file-row__action" href="{{ f.url }}" target="_blank" rel="noopener">{{ icon("download", "btn__icon") }} Download<span class="sr-only"> {{ f.name }} (PDF, opens in a new tab)</span></a>
         {%- else %}
         <a class="btn btn--secondary btn--sm file-row__action" href="#" aria-disabled="true">{{ icon("download", "btn__icon") }} Download<span class="sr-only"> {{ f.name }}</span></a>
@@ -33,6 +34,6 @@ intro: "The forms you're most likely to need. Not sure which one? Call or WhatsA
       </li>
       {%- endfor %}
     </ul>
-    <p class="calc__note mt-5">Scheme-specific forms are also available on each fund house's website.</p>
+    <p class="calc__note mt-5">Don't see the form you need? CAMS and KFintech, the two main registrars for mutual funds, list all their forms on the pages above, and scheme-specific forms are on each fund house's website.</p>
   </div>
 </section>
