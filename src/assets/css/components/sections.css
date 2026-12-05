@@ -218,7 +218,8 @@
 
 /* ---- Fact list (About page) ------------------------------------------ */
 .fact-list { gap: 0; padding-block: var(--space-2); }
-.fact-list > div { display: grid; gap: 0.15rem; padding-block: var(--space-3); border-bottom: 1px solid var(--line); }
+/* Rows share any extra height when the card is stretched beside taller text. */
+.fact-list > div { flex: auto; display: grid; align-content: center; gap: 0.15rem; padding-block: var(--space-2); border-bottom: 1px solid var(--line); }
 .fact-list > div:last-child { border-bottom: 0; }
 .fact-list dt { font-size: var(--step--1); color: var(--grey-500); }
 .fact-list dd { margin: 0; color: var(--black); font-weight: 600; }
@@ -245,6 +246,10 @@
 .split { display: grid; gap: var(--space-6); align-items: center; }
 /* The grid gap already separates a heading from what sits beside or below it. */
 .split > .section-head { margin-bottom: 0; }
+/* Text opening a split starts flush, so its heading lines up with the top of the card beside it. */
+.split > .prose > :first-child { margin-top: 0; }
+/* Both columns take the same height, so their tops and bottoms line up. */
+.split--even { align-items: stretch; }
 @media (min-width: 60rem) {
   .split { grid-template-columns: 1fr 1fr; gap: var(--space-7); }
   .split--reverse > :first-child { order: 2; }
