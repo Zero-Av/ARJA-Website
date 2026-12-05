@@ -421,7 +421,7 @@
 /* 7. Numbers                                                             */
 /* ===================================================================== */
 /* Phones: one row per figure, number on the left and its label beside it.
-   From 576 px: a 2x2 grid. From 960 px: one row of four, with a wider first column for the AUM figure. */
+   From 576 px: one row of three, number on top and its label beneath. */
 .stats {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -439,12 +439,9 @@
 .stats__item dd { grid-row: 1; grid-column: 1; }
 .stats__item dt { grid-column: 2; }
 @media (min-width: 36rem) {
-  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6) var(--space-5); }
+  .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6) var(--space-5); }
   /* Number on top, label beneath; justify-content: flex-end keeps every number on the same top line. */
   .stats__item { display: flex; flex-direction: column-reverse; justify-content: flex-end; align-items: flex-start; gap: var(--space-2); }
-}
-@media (min-width: 60rem) {
-  .stats { grid-template-columns: minmax(0, 1.45fr) repeat(3, minmax(0, 1fr)); }
 }
 .stats dt { font-size: 0.9375rem; color: var(--grey-600); max-width: 20ch; }
 .stats dd {
@@ -458,6 +455,3 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-/* Rupee sign and "Cr" sit smaller beside the figure, so the number leads. */
-.stats__prefix { font-size: 0.6em; margin-right: 0.06em; vertical-align: 0.42em; font-weight: 600; }
-.stats__unit { font-size: 0.42em; margin-left: 0.12em; font-weight: 600; letter-spacing: 0; }

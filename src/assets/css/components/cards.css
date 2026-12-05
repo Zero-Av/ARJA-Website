@@ -76,6 +76,45 @@
 .info-card p { font-size: 0.9375rem; }
 .info-card__foot { margin-top: auto; padding-top: var(--space-2); }
 
+/* ---- Team card (About page): photo on the left, name, role and profile beside it ---- */
+.team-card {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+  padding: var(--space-5);
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+.team-card__photo {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: var(--space-2);
+  width: 6rem;
+  aspect-ratio: 5 / 6;
+  padding: var(--space-1);
+  border-radius: var(--r-sm);
+  background: var(--green-50);
+  color: var(--green-700);
+  font-size: 0.625rem;
+  line-height: 1.3;
+  text-align: center;
+  overflow: hidden;
+}
+.team-card__silhouette { width: 2.5rem; height: 2.5rem; }
+/* Sized so the longest name fits on one line on a laptop. */
+.team-card__name { font-size: 1.125rem; }
+.team-card__role { margin-top: 0.2rem; color: var(--green-700); font-size: 0.875rem; font-weight: 600; }
+/* Short accent bar under the role. */
+.team-card__role::after { content: ""; display: block; width: 2rem; height: 3px; margin-top: var(--space-2); border-radius: 2px; background: var(--green-500); }
+.team-card__bio { margin-top: var(--space-3); font-size: 0.9375rem; }
+/* Phones: photo above the text, so the profile gets the card's full width. */
+@media (max-width: 37.49rem) {
+  .team-card { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+}
+
 /* ---- Article card ----------------------------------------------------- */
 .article-card {
   position: relative;

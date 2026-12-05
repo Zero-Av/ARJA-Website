@@ -3,8 +3,8 @@ layout: layouts/inner-page.njk
 permalink: about.html
 title: About us
 heading: About ARJA Investments
-description: "ARJA Investments Services Pvt. Ltd. is an AMFI-registered mutual fund distributor (ARN 34180) in Kanpur, registered since 16 December 2005."
-intro: "An AMFI-registered mutual fund distributor in Kanpur, helping families plan and invest since 2005."
+description: "ARJA Investments Services Pvt. Ltd. is an AMFI-registered mutual fund distributor (ARN 34180) in Kanpur, registered since 16 December 2005. Customer first, no jargon, straightforward answers."
+intro: "We don't simply sell mutual funds. We help families turn their dreams into plans, and see them through."
 ---
 {% from "components/icons.njk" import icon %}
 {% from "components/cards.njk" import sectionHead %}
@@ -13,8 +13,9 @@ intro: "An AMFI-registered mutual fund distributor in Kanpur, helping families p
   <div class="container split">
     <div class="prose" data-reveal>
       <h2>Who we are</h2>
-      <p>{{ site.name }} is an AMFI-registered mutual fund distributor (ARN {{ site.arn }}) based in {{ site.address.city }}, registered since {{ site.arnRegistered | longDate }}.</p>
-      <p><span class="placeholder">[PLACEHOLDER: our story, the team, our values, and the number of families we serve.]</span></p>
+      <p>{{ site.name }} is a financial intermediary in {{ site.address.city }}, guiding investors as an AMFI-registered mutual fund distributor (ARN {{ site.arn }}) since {{ site.arnRegistered.slice(0, 4) }}.</p>
+      <p>What we offer isn't simply mutual funds. It's your dreams, whether a home, your children's education or a comfortable retirement, and the ways to realise them.</p>
+      <p>We start by building trust, and then we show you results. A focused, professional approach and strong systems and processes sit behind everything we do, and we keep evolving as our clients' needs change.</p>
     </div>
     <dl class="info-card fact-list" data-reveal>
       <div><dt>AMFI registration (ARN)</dt><dd>{{ site.arn }}</dd></div>
@@ -25,13 +26,35 @@ intro: "An AMFI-registered mutual fund distributor in Kanpur, helping families p
   </div>
 </section>
 
-<section class="section section--alt" aria-labelledby="how-we-work">
+<section class="section section--alt" aria-labelledby="our-team">
   <div class="container">
-    {{ sectionHead("how-we-work", "How we work", '<span class="placeholder">[PLACEHOLDER: review these principles]</span>', "split") }}
+    {{ sectionHead("our-team", "Our core team and leadership") }}
     <div class="grid grid--3" data-reveal-group>
-      <article class="info-card" data-reveal><span class="icon-tile">{{ icon("target") }}</span><h3>Goals first</h3><p>We start with what the money is for and when you need it, then look at funds.</p></article>
-      <article class="info-card" data-reveal><span class="icon-tile">{{ icon("users") }}</span><h3>Plain language</h3><p>No jargon. If something isn't clear, we explain it until it is.</p></article>
-      <article class="info-card" data-reveal><span class="icon-tile">{{ icon("shield-check") }}</span><h3>Open about costs</h3><p>We tell you how we're paid. See our <a href="fees-and-commission.html">Fees and Commission</a> page.</p></article>
+      {%- for m in team.members %}
+      <article class="team-card" data-reveal>
+        <div class="team-card__photo">
+          {{ icon("user", "team-card__silhouette") }}
+          <span class="placeholder">[PLACEHOLDER: photo]</span>
+        </div>
+        <div class="team-card__text">
+          <h3 class="team-card__name">{{ m.name }}</h3>
+          <p class="team-card__role">{{ m.role }}</p>
+          <p class="team-card__bio">{% if "[PLACEHOLDER" in m.bio %}<span class="placeholder">{{ m.bio }}</span>{% else %}{{ m.bio }}{% endif %}</p>
+        </div>
+      </article>
+      {%- endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="how-we-work">
+  <div class="container">
+    {{ sectionHead("how-we-work", "How we work", 'Our promise to every client. We are also open about how we are paid: see our <a href="fees-and-commission.html">Fees and Commission</a> page.', "split") }}
+    <div class="grid grid--4" data-reveal-group>
+      <article class="info-card" data-reveal><span class="icon-tile">{{ icon("heart") }}</span><h3>Customer first</h3><p>Your needs come first. Every option we suggest starts from your goals and your time frame.</p></article>
+      <article class="info-card" data-reveal><span class="icon-tile">{{ icon("shield-check") }}</span><h3>Trust, then results</h3><p>We first earn your trust, and then show you results.</p></article>
+      <article class="info-card" data-reveal><span class="icon-tile">{{ icon("check") }}</span><h3>No jargon, straight answers</h3><p>We explain everything, as many times as it takes, until you understand it.</p></article>
+      <article class="info-card" data-reveal><span class="icon-tile">{{ icon("target") }}</span><h3>With you all the way</h3><p>We stay with you for the life of your investments, until your goal is reached.</p></article>
     </div>
   </div>
 </section>

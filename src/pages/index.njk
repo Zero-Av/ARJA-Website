@@ -213,10 +213,6 @@ eleventyComputed:
 <section class="section" aria-labelledby="quotes-title">
   <div class="container">
     <dl class="stats" data-reveal-group>
-      <div class="stats__item" data-reveal>
-        <dt>Assets under management{% if site.aum.asOn %}, as on {{ site.aum.asOn | longDate }}{% endif %}</dt>
-        <dd><span class="stats__prefix">₹</span><span data-count-to="{{ site.aum.crore }}">{{ site.aum.crore }}</span><span class="stats__unit" aria-hidden="true">Cr</span><span class="sr-only"> crore</span></dd>
-      </div>
       <div class="stats__item" data-reveal><dt>Years as an AMFI-registered distributor</dt><dd><span data-count-to="{{ yearsRegistered }}">{{ yearsRegistered }}</span></dd></div>
       <div class="stats__item" data-reveal><dt>Fund houses you can invest in</dt><dd><span data-count-to="{{ amcs | length }}">{{ amcs | length }}</span></dd></div>
       <div class="stats__item" data-reveal><dt>Free planning calculators</dt><dd><span data-count-to="7">7</span></dd></div>

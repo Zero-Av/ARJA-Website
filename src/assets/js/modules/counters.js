@@ -3,7 +3,7 @@ import { onceVisible, prefersReducedMotion, easeOutCubic } from "./motion.js";
 
 /**
  * Numbers count up once when they scroll into view. The final value is already in the HTML.
- * Decimals are kept as written: data-count-to="400.12" counts 0.00 -> 400.12.
+ * Decimals are kept as written: data-count-to="12.5" counts 0.0 -> 12.5.
  */
 export function initCounters() {
   document.querySelectorAll("[data-count-to]").forEach((node) => {

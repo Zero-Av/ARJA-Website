@@ -1,0 +1,20 @@
+{
+  "_note": "Core team and leadership on the About page, in display order. Replace each [PLACEHOLDER] bio with 2-3 sentences. Photos are not set up yet: when they arrive, add them to the image build (scripts/build-images.js) and show them in place of the empty photo frame in about.njk.",
+  "members": [
+    {
+      "name": "Rakesh Kumar Verma",
+      "role": "Founder and CEO",
+      "bio": "[PLACEHOLDER: a short profile of Rakesh Kumar Verma: background, qualifications and years of experience.]"
+    },
+    {
+      "name": "Jitender Kumar Verma",
+      "role": "Founder and Director",
+      "bio": "[PLACEHOLDER: a short profile of Jitender Kumar Verma: background, qualifications and years of experience.]"
+    },
+    {
+      "name": "Anuradha Verma",
+      "role": "Founder and Director",
+      "bio": "[PLACEHOLDER: a short profile of Anuradha Verma: background, qualifications and years of experience.]"
+    }
+  ]
+}
