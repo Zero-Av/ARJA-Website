@@ -11,9 +11,9 @@
 </main>
 {% include "partials/footer.njk" %}
 {% include "partials/whatsapp-button.njk" %}
-<script src="assets/js/main.js" defer></script>
+<script src="assets/js/main.js?v={{ deploy.assetVersion }}" defer></script>
 {%- if pageJs %}
-<script src="assets/js/{{ pageJs }}.js" defer></script>
+<script src="assets/js/{{ pageJs }}.js?v={{ deploy.assetVersion }}" defer></script>
 {%- endif %}
 </body>
 </html>

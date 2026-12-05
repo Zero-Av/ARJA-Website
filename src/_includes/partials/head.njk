@@ -33,9 +33,9 @@
 <link rel="preload" as="image" type="image/webp" href="{{ preloadImage.href }}" imagesrcset="{{ preloadImage.srcset }}" imagesizes="{{ preloadImage.sizes }}" fetchpriority="high">
 {%- endif %}
 
-<link rel="stylesheet" href="assets/css/main.css">
+<link rel="stylesheet" href="assets/css/main.css?v={{ deploy.assetVersion }}">
 {%- if pageCss %}
-<link rel="stylesheet" href="assets/css/{{ pageCss }}.css">
+<link rel="stylesheet" href="assets/css/{{ pageCss }}.css?v={{ deploy.assetVersion }}">
 {%- endif %}
 
 {#- Mark JS as available before first paint so scroll reveals don't flash.
