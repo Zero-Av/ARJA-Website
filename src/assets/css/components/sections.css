@@ -31,29 +31,45 @@
 @media (max-width: 47.99rem) {
   .page-hero::before { width: 236px; opacity: 0.55; }
 }
-/* Title band with a photo on the right (Mutual Funds). The photo fades into the band on its left
-   edge, and the text column stops short of it so nothing is printed over the picture. */
+/* Title band with a photo on the right (Mutual Funds). The photo fills the band's height. A long,
+   soft lead-in in the photo's own pale green starts well to its left, and only the photo's plain
+   left edge fades, so the hand stays in full colour. The text column stops short of the picture. */
 .page-hero--media::before { display: none; }
 .page-hero__media {
   position: absolute;
-  inset: 0 0 0 auto;
-  width: 42%;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  aspect-ratio: 1472 / 964;
+  max-width: 42vw; /* narrower windows: the arm on the right is trimmed, never the fingers */
+  background: rgb(223 240 207); /* the photo's edge colour, under its faded edge */
   pointer-events: none;
 }
-.page-hero__media img { width: 100%; height: 100%; object-fit: cover; object-position: 45% 50%; }
-.page-hero__media::after {
+.page-hero__media::before {
   content: "";
   position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, var(--off-white) 0%, rgb(246 248 244 / 0) 40%);
+  top: 0;
+  bottom: 0;
+  right: calc(100% - 1px);
+  width: 30vw;
+  background: linear-gradient(90deg, rgb(223 240 207 / 0), rgb(223 240 207)); /* photo's edge colour */
+}
+.page-hero__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 0% 50%;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%);
+  mask-image: linear-gradient(90deg, transparent, #000 12%);
 }
 .page-hero--media .page-hero__inner { max-width: min(46rem, 62%); }
 /* Phones: the photo becomes a full-width picture at the top of the band, fading into it below. */
 @media (max-width: 47.99rem) {
   .page-hero--media { padding-top: 0; }
-  .page-hero__media { position: relative; inset: auto; width: 100%; height: 12.5rem; margin-bottom: var(--space-5); }
-  .page-hero__media img { object-position: 50% 15%; }
-  .page-hero__media::after { background: linear-gradient(180deg, rgb(246 248 244 / 0) 60%, var(--off-white) 100%); }
+  .page-hero__media { position: relative; top: auto; bottom: auto; right: auto; width: 100%; max-width: none; height: 12.5rem; aspect-ratio: auto; margin-bottom: var(--space-5); background: none; }
+  .page-hero__media::before { display: none; }
+  .page-hero__media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(246 248 244 / 0) 60%, var(--off-white) 100%); }
+  .page-hero__media img { object-position: 50% 15%; -webkit-mask-image: none; mask-image: none; }
   .page-hero--media .page-hero__inner { max-width: none; }
 }
 
