@@ -5,7 +5,7 @@
 //
 // To swap a photo: drop a new file over the same name in images/source and rebuild.
 import sharp from "sharp";
-import { mkdir, stat, readdir } from "node:fs/promises";
+import { mkdir, stat, readdir, readFile, writeFile } from "node:fs/promises";
 import { join, dirname, parse } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -209,5 +209,47 @@ for (const job of jobs) {
     written++;
   }
 }
+
+// ---- Fund house logos (Mutual Funds page) -----------------------------------------------------
+// One file per fund house in images/amc-logos, named after it (see SOURCES.md there). Each is
+// trimmed of empty margins and saved as one WebP, at most 96 px tall (twice the display size).
+// Display sizes go to src/_data/amcLogos.json: every logo gets about the same area, so long
+// word marks and square badges look equally weighty, within a LOGO_BOX.
+const LOGO_AREA = 3600;
+const LOGO_BOX = { width: 136, height: 44 };
+const logoDir = join(root, "src/assets/images/amc-logos");
+const logoOut = join(outDir, "amc");
+await mkdir(logoOut, { recursive: true });
+const amcs = JSON.parse(await readFile(join(root, "src/_data/amcs.json"), "utf8"));
+const logoFiles = (await readdir(logoDir)).filter((f) => /\.(svg|png|jpe?g|webp|gif)$/i.test(f));
+const slugOf = (/** @type {string} */ s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+/** @type {Record<string, {src: string, width: number, height: number}>} */
+const logos = {};
+for (const amc of amcs) {
+  const slug = slugOf(amc.name);
+  const file = logoFiles.find((f) => parse(f).name === slug);
+  if (!file) {
+    console.warn(`[images] no logo for "${amc.name}" (add ${slug}.svg or .png to images/amc-logos)`);
+    continue;
+  }
+  const input = join(logoDir, file);
+  const out = join(logoOut, `${slug}.webp`);
+  if (!(await isFresh(out, Math.max((await stat(input)).mtimeMs, scriptTime)))) {
+    await sharp(input, { density: 288 })
+      .trim({ threshold: 12 })
+      .resize({ width: 320, height: 96, fit: "inside" })
+      .webp({ quality: 88, effort: 5 })
+      .toFile(out);
+    written++;
+  }
+  const { width = 1, height = 1 } = await sharp(out).metadata();
+  const ratio = width / height;
+  let w = Math.sqrt(LOGO_AREA * ratio);
+  let h = w / ratio;
+  if (h > LOGO_BOX.height) [h, w] = [LOGO_BOX.height, LOGO_BOX.height * ratio];
+  if (w > LOGO_BOX.width) [w, h] = [LOGO_BOX.width, LOGO_BOX.width / ratio];
+  logos[amc.name] = { src: `assets/images/amc/${slug}.webp`, width: Math.round(w), height: Math.round(h) };
+}
+await writeFile(join(root, "src/_data/amcLogos.json"), JSON.stringify(logos, null, 2) + "\n");
 
 console.log(`[images] ${written} WebP file(s) written`);

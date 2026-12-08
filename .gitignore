@@ -2,6 +2,7 @@
 node_modules/
 dist/
 src/assets/images/generated/
+src/_data/amcLogos.json
 src/assets/fonts/
 reports/
 

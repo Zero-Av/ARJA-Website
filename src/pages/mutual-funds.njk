@@ -63,11 +63,16 @@ heroImage:
 <section class="section section--alt" id="fund-houses" aria-labelledby="amc-list-title">
   <div class="container">
     {{ sectionHead("amc-list-title", "Fund houses you can invest in", "We distribute schemes from these " + (amcs | length) + " asset management companies (AMCs). Each name opens the fund house's official website.", "split") }}
-    <ul class="amc-list" data-reveal>
+    {#- Logos: src/assets/images/amc-logos (sizes in amcLogos.json, made by scripts/build-images.js). -#}
+    <ul class="amc-grid" data-reveal>
       {%- for amc in amcs %}
-      <li><a href="{{ amc.url }}" target="_blank" rel="noopener">{{ amc.name }}<span class="sr-only"> official website (opens in a new tab)</span>{{ icon("external", "amc-list__icon") }}</a></li>
+      {%- set logo = amcLogos[amc.name] if amcLogos else null %}
+      <li><a class="amc-card" href="{{ amc.url }}" target="_blank" rel="noopener">
+        <span class="amc-card__logo">{% if logo %}<img src="{{ logo.src }}" alt="" width="{{ logo.width }}" height="{{ logo.height }}" loading="lazy" decoding="async">{% endif %}</span>
+        <span class="amc-card__name">{{ amc.name }}<span class="sr-only"> official website (opens in a new tab)</span>{{ icon("external", "amc-card__icon") }}</span>
+      </a></li>
       {%- endfor %}
     </ul>
-    <p class="calc__note mt-5">Links go to each fund house's own website, which we don't control. Fund house names are trademarks of their respective owners. {{ site.riskLine }}</p>
+    <p class="calc__note mt-5">Links go to each fund house's own website, which we don't control. Fund house names and logos are trademarks of their respective owners. {{ site.riskLine }}</p>
   </div>
 </section>
