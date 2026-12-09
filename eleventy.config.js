@@ -60,6 +60,7 @@ export default function (config) {
   config.addPassthroughCopy({ "src/assets/images/og": "assets/images/og" });
   config.addPassthroughCopy({ "src/assets/images/patterns": "assets/images/patterns" });
   config.addPassthroughCopy({ "src/robots.txt": "robots.txt" });
+  config.addPassthroughCopy({ "src/.htaccess": ".htaccess" }); // Apache settings for the cPanel hosting
 
   config.addWatchTarget(CSS_DIR);
   config.addWatchTarget(JS_DIR);

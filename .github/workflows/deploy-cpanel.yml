@@ -1,0 +1,73 @@
+# Builds the site and uploads it to the cPanel hosting (FTPS) on every push to main.
+# Only changed files are sent, and pages removed from the site are removed from the server,
+# so the hosting always holds one copy of the site (about 10-20 MB).
+#
+# One-time setup on GitHub: Settings > Secrets and variables > Actions
+#   Secrets (hidden):
+#     FTP_SERVER     e.g. ftp.yourdomain.in (cPanel > FTP Accounts > Configure FTP Client)
+#     FTP_USERNAME   e.g. deploy@yourdomain.in
+#     FTP_PASSWORD
+#   Variables (visible):
+#     SITE_URL       the live address, e.g. https://www.yourdomain.in (no trailing slash)
+#     FTP_DIR        optional. Leave unset when the FTP account opens straight into the
+#                    website folder (recommended). Set to public_html/ for the main cPanel login.
+#
+# Until FTP_SERVER is set, the workflow still builds and tests the site but skips the upload.
+name: Deploy to cPanel hosting
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # lets you re-run it by hand from the Actions tab
+
+permissions:
+  contents: read
+
+# One upload at a time. A newer push waits instead of cutting an upload off half-way.
+concurrency:
+  group: cpanel
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      FTP_SERVER: ${{ secrets.FTP_SERVER }}
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install build tools
+        run: npm ci
+
+      - name: Build the site
+        run: npm run build
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+          BASE_PATH: / # the site sits at the root of the domain
+
+      - name: Check calculator maths and HTML
+        run: |
+          npm test
+          npx html-validate "dist/*.html"
+
+      - name: Upload changed files to the hosting
+        if: env.FTP_SERVER != ''
+        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          local-dir: ./dist/
+          server-dir: ${{ vars.FTP_DIR || './' }}
+
+      - name: Explain a skipped upload
+        if: env.FTP_SERVER == ''
+        run: echo "::notice::FTP_SERVER is not set in the repo secrets, so the site was built and tested but not uploaded."

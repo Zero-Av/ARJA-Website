@@ -112,6 +112,19 @@ On any other host, create a free form at [Formspree](https://formspree.io), copy
 
 ## Deploying
 
+**cPanel hosting (main):** `.github/workflows/deploy-cpanel.yml` builds the site on every push to `main`, runs the tests, and uploads only the changed files to the hosting over encrypted FTP (FTPS). Pages removed from the site are removed from the server too. Files the workflow didn't put there (an old site's files, cPanel's own `.well-known` and `cgi-bin` folders) are left alone. `src/.htaccess` (copied into `dist/` by the build) sets the "page not found" page, compression and browser caching.
+
+One-time setup:
+
+1. In cPanel open **FTP Accounts** and create an account (e.g. `deploy@yourdomain.in`) whose **Directory** is the website folder, `public_html`. That account can reach only the website, not email or settings. Note the server name under **Configure FTP Client** (usually `ftp.yourdomain.in`).
+2. If an old website is in `public_html`, back it up first (File Manager > select all > Compress, then download the zip). The first upload replaces the old home page; old files with other names stay until you delete them.
+3. On GitHub open the repo's **Settings > Secrets and variables > Actions**. Under **Secrets** add `FTP_SERVER`, `FTP_USERNAME` and `FTP_PASSWORD`. Under **Variables** add `SITE_URL`, the live address with no trailing slash (e.g. `https://www.yourdomain.in`). If you use the main cPanel login instead of the account from step 1, also add the variable `FTP_DIR` = `public_html/`.
+4. Open **Actions > Deploy to cPanel hosting > Run workflow**. A green tick means the site is live on your domain.
+5. Once cPanel > **SSL/TLS Status** shows the domain in green, turn on the https redirect in `src/.htaccess` (remove the `#` from the three `Rewrite` lines) and push.
+6. Turn off the GitHub Pages copy so search engines see one site: **Actions > Deploy to GitHub Pages > ··· > Disable workflow**.
+
+Until `FTP_SERVER` is set, the workflow still builds and tests the site but skips the upload.
+
 **GitHub Pages (set up):** the workflow in `.github/workflows/deploy-pages.yml` builds and publishes the site every time you push to `main`. The site appears at `https://<your-username>.github.io/<repo-name>/`.
 
 1. One time only: on GitHub open the repo's **Settings > Pages**, and under "Build and deployment" set **Source** to **GitHub Actions**.

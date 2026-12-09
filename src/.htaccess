@@ -1,0 +1,42 @@
+# Apache settings for the cPanel hosting. The build copies this file to dist/.htaccess;
+# GitHub Pages ignores it.
+
+# Show the site's own "page not found" page
+ErrorDocument 404 /404.html
+
+# Hide the upload tool's record of which files it has sent
+<Files ".ftp-deploy-sync-state.json">
+  Require all denied
+</Files>
+
+# Don't list a folder's files when it has no index.html (same as cPanel > Indexes > No Indexing)
+Options -Indexes
+
+# Send every visitor to the secure https:// address. Turn this on only once the SSL
+# certificate is active (cPanel > SSL/TLS Status shows the domain in green):
+# remove the # at the start of the next three lines.
+# RewriteEngine On
+# RewriteCond %{HTTPS} !=on
+# RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# Compress text files before sending them
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json image/svg+xml text/xml application/xml text/plain
+</IfModule>
+
+# How long browsers keep a saved copy. Pages are re-checked on every visit so changes show
+# at once. CSS and JS links carry ?v=<commit>, so a publish fetches them fresh even with a
+# long cache. Images are not versioned: give a changed image a new file name.
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresDefault "access plus 1 hour"
+  ExpiresByType text/html "access plus 0 seconds"
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType text/javascript "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType font/woff2 "access plus 1 year"
+  ExpiresByType image/webp "access plus 7 days"
+  ExpiresByType image/png "access plus 7 days"
+  ExpiresByType image/jpeg "access plus 7 days"
+  ExpiresByType image/svg+xml "access plus 7 days"
+</IfModule>
