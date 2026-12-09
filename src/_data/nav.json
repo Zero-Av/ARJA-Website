@@ -8,6 +8,7 @@
     { "label": "Learn", "href": "learn.html" }
   ],
   "more": [
+    { "label": "Fund returns", "href": "fund-returns.html" },
     { "label": "Other Products", "href": "other-products.html" },
     { "label": "Downloads", "href": "downloads.html" },
     { "label": "About us", "href": "about.html" },
@@ -18,6 +19,7 @@
   "footer": {
     "explore": [
       { "label": "Mutual Funds", "href": "mutual-funds.html" },
+      { "label": "Compare fund returns", "href": "fund-returns.html" },
       { "label": "Calculators", "href": "calculators.html" },
       { "label": "Income tax calculator", "href": "income-tax.html" },
       { "label": "Insurance", "href": "insurance.html" },

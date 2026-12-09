@@ -3,8 +3,9 @@ layout: layouts/inner-page.njk
 permalink: mutual-funds.html
 title: Mutual Funds
 heading: Mutual funds, made simple
-description: "Invest in mutual funds from 43 fund houses with ARJA Investments, AMFI ARN 34180. SIPs, lump sums, ELSS and more, with help choosing funds for your goals."
-intro: "Invest across 43 fund houses through one registered distributor. Start a SIP or invest a lump sum, and get help choosing funds that fit your goal."
+eleventyComputed:
+  description: "Invest in mutual funds from {{ amcs | length }} fund houses with ARJA Investments, AMFI ARN 34180. SIPs, lump sums, ELSS and more, with help choosing funds for your goals."
+  intro: "Invest across {{ amcs | length }} fund houses through one registered distributor. Start a SIP or invest a lump sum, and get help choosing funds that fit your goal."
 heroImage:
   name: mf-jar
   widths: [736, 1104, 1472]
@@ -43,6 +44,7 @@ heroImage:
       <article class="info-card" data-reveal><span class="icon-tile">{{ icon("target") }}</span><h3>Index funds</h3><p>Follow a market index such as the Nifty 50, usually at a lower cost than actively managed funds.</p></article>
       <article class="info-card" data-reveal><span class="icon-tile">{{ icon("clock") }}</span><h3>Liquid funds</h3><p>Very short-term debt funds, for money you may need soon or want to park for a while.</p></article>
     </div>
+    <p class="mt-6" data-reveal><a class="btn btn--secondary" href="fund-returns.html">Compare the returns of every fund {{ icon("arrow-right", "btn__icon btn__icon--arrow") }}</a></p>
   </div>
 </section>
 

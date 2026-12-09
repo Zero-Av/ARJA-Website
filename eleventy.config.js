@@ -1,5 +1,5 @@
 // @ts-check
-import { readdir, readFile, writeFile, mkdir } from "node:fs/promises";
+import { readdir, readFile, writeFile, mkdir, rm } from "node:fs/promises";
 import { join } from "node:path";
 import * as esbuild from "esbuild";
 import { bundleAsync } from "lightningcss";
@@ -29,6 +29,7 @@ async function buildJs(outDir) {
       home: join(JS_DIR, "home.js"),
       calculators: join(JS_DIR, "calculators/index.js"),
       contact: join(JS_DIR, "contact.js"),
+      "fund-returns": join(JS_DIR, "fund-returns.js"),
     },
     outdir: join(outDir, "assets/js"),
     bundle: true,
@@ -61,6 +62,15 @@ export default function (config) {
   config.addPassthroughCopy({ "src/assets/images/patterns": "assets/images/patterns" });
   config.addPassthroughCopy({ "src/robots.txt": "robots.txt" });
   config.addPassthroughCopy({ "src/.htaccess": ".htaccess" }); // Apache settings for the cPanel hosting
+  // Fund Returns data. On the hosting, fund-data-job/update_fund_data.py rewrites
+  // public_html/fund-data/funds.json every day, so a build never includes it (an upload must not
+  // replace or delete it). Only the local preview serves the script's own output as fund-data/.
+  if (process.env.ELEVENTY_RUN_MODE === "serve") {
+    config.addPassthroughCopy({ "fund-data-job/output": "fund-data" });
+  } else {
+    // A real build: remove the copy the preview may have left in dist/ (Eleventy never deletes old output).
+    config.on("eleventy.before", () => rm(join(outDir, "fund-data"), { recursive: true, force: true }));
+  }
 
   config.addWatchTarget(CSS_DIR);
   config.addWatchTarget(JS_DIR);

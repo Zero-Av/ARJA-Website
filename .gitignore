@@ -6,6 +6,12 @@ src/_data/amcLogos.json
 src/assets/fonts/
 reports/
 
+# Fund data job: its output (served as fund-data/ by `npm run dev` only) and its log, state and cache.
+# On the hosting the job writes public_html/fund-data/ itself; deploys must never include it.
+fund-data-job/output/
+fund-data-job/work/
+fund-data-job/__pycache__/
+
 # Local tool settings: personal to this computer, may hold private paths or keys
 .claude/settings.local.json
 

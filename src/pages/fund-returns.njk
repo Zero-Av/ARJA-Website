@@ -1,0 +1,81 @@
+---
+layout: layouts/inner-page.njk
+permalink: fund-returns.html
+title: Compare mutual fund returns
+heading: Compare mutual fund returns
+crumb: Fund returns
+description: "Returns of every mutual fund in India, category by category: 1 month, 6 months, 1, 3 and 5 years, with expense ratio, risk level and fund size. Updated daily from AMFI data."
+intro: "Every fund side by side with its category, updated daily from AMFI data."
+pageCss: fund-returns
+pageJs: fund-returns
+---
+{% from "components/icons.njk" import icon %}
+{#- The table is filled in by assets/js/fund-returns.js from fund-data/funds.json. On the hosting that
+    file is rewritten every day by fund-data-job/update_fund_data.py (see the README there); the local
+    preview serves fund-data-job/output/. -#}
+<section class="section section--tight fr-section" aria-label="Fund returns by category" data-fund-returns data-src="fund-data/funds.json">
+  <div class="container">
+    <div class="fr-toolbar">
+      <div class="fr-field fr-field--category">
+        <label class="fr-field__label" for="fr-category">Category</label>
+        <select class="select" id="fr-category" disabled><option>Loading…</option></select>
+      </div>
+      <div class="fr-field">
+        <label class="fr-field__label" for="fr-amc">Fund house</label>
+        <select class="select" id="fr-amc" disabled><option value="">All fund houses</option></select>
+      </div>
+      <div class="fr-field">
+        <label class="fr-field__label" for="fr-search">Search in this category</label>
+        <input class="input" id="fr-search" type="search" placeholder="Fund name" autocomplete="off" spellcheck="false" disabled>
+      </div>
+      <p class="fr-asof" data-fr-asof></p>
+    </div>
+
+    <p class="fr-status" data-fr-status role="status">Loading fund data…</p>
+    <noscript><p class="fr-status">Turn on JavaScript in your browser to see and compare fund returns.</p></noscript>
+
+    <div class="fr-table-wrap" data-fr-wrap hidden>
+      <table class="fr-table">
+        <caption class="sr-only" data-fr-caption></caption>
+        <thead data-fr-head>
+          <tr>
+            <th scope="col" class="fr-col-fund" data-key="name"><button class="fr-sort" type="button" data-sort="name">Fund</button></th>
+            <th scope="col" class="fr-num">NAV (₹)</th>
+            <th scope="col" class="fr-num" data-key="r0"><button class="fr-sort" type="button" data-sort="r0"><span aria-hidden="true">1M</span><span class="sr-only">1-month return</span></button></th>
+            <th scope="col" class="fr-num" data-key="r1"><button class="fr-sort" type="button" data-sort="r1"><span aria-hidden="true">6M</span><span class="sr-only">6-month return</span></button></th>
+            <th scope="col" class="fr-num" data-key="r2"><button class="fr-sort" type="button" data-sort="r2"><span aria-hidden="true">1Y</span><span class="sr-only">1-year return</span></button></th>
+            <th scope="col" class="fr-num" data-key="r3"><button class="fr-sort" type="button" data-sort="r3"><span aria-hidden="true">3Y</span><span class="sr-only">3-year return, per year</span></button></th>
+            <th scope="col" class="fr-num" data-key="r4"><button class="fr-sort" type="button" data-sort="r4"><span aria-hidden="true">5Y</span><span class="sr-only">5-year return, per year</span></button></th>
+            <th scope="col" class="fr-num" data-key="ter"><button class="fr-sort" type="button" data-sort="ter">Expense ratio</button></th>
+            <th scope="col" class="fr-num" data-key="aum"><button class="fr-sort" type="button" data-sort="aum">Fund size (₹&nbsp;cr)</button></th>
+            <th scope="col">Risk level</th>
+          </tr>
+        </thead>
+        <tbody class="fr-avg" data-fr-avg></tbody>
+        <tbody data-fr-rows></tbody>
+      </table>
+    </div>
+    <div class="fr-other" data-fr-other hidden></div>
+
+    <div class="fr-notes">
+      <p><strong>How to read this table.</strong> Each row is the regular plan, growth option of a fund. 1M and 6M returns are absolute; 1Y, 3Y and 5Y returns are compounded yearly (CAGR). Click a column heading to sort by it; the number before each fund is its place in the whole category. Tick up to 4 funds to compare them side by side.</p>
+      <p><strong>Where the figures come from.</strong> NAVs, expense ratios, risk levels, benchmarks and fund sizes are published by AMFI. We work out the 1 and 6-month returns from AMFI's NAVs; the 1, 3 and 5-year returns match the figures AMFI publishes. Fund categories follow SEBI's scheme categories.</p>
+      <p>Past performance may or may not be sustained in future and is no guarantee of future returns. This table is for information only, not a recommendation to buy or sell any scheme. {{ site.riskLine }} <span class="placeholder">[PLACEHOLDER: compliance review of this page before launch]</span></p>
+    </div>
+  </div>
+</section>
+
+<div class="fr-bar" data-fr-bar hidden>
+  <p class="fr-bar__text" data-fr-bar-text></p>
+  <button class="btn btn--light btn--sm" type="button" data-fr-open>Compare</button>
+  <button class="btn btn--ghost-light btn--sm" type="button" data-fr-clear>Clear</button>
+</div>
+
+<dialog class="fr-dialog" data-fr-dialog aria-labelledby="fr-dialog-title">
+  <div class="fr-dialog__head">
+    <h2 class="fr-dialog__title" id="fr-dialog-title">Compare funds</h2>
+    <button class="fr-dialog__close" type="button" data-fr-close>{{ icon("close") }}<span class="sr-only">Close</span></button>
+  </div>
+  <div class="fr-dialog__body" data-fr-compare></div>
+  <p class="fr-dialog__note">Regular plan, growth option. 1M and 6M: absolute returns; 1Y, 3Y and 5Y: compounded yearly. Past performance may or may not be sustained in future. {{ site.riskLine }}</p>
+</dialog>
