@@ -3,6 +3,29 @@
 /* Less space above the filters than a normal section, so more of the table fits on a laptop. */
 .fr-section { padding-top: var(--space-5); }
 
+/* ---- Chart colours -------------------------------------------------------- */
+/* One colour per ticked fund (it keeps it until unticked), the same in the bar chart and the compare
+   window. Checked with the dataviz palette validator on white, every pair (any fund can sit next to
+   any other): colour-blind separation ΔE 13.1 (target 8+), normal vision ΔE 20.5 (15+). The average
+   grey stays ΔE 8.5+ from all four. Yellow and pink are under 3:1 on white, so every value is also
+   written out as text (bar rows, compare table) and text never takes a chart colour. */
+.fr-section, .fr-dialog {
+  --frc-1: #2F8A12;    /* green (also every bar while nothing is ticked) */
+  --frc-2: #257DE0;    /* blue */
+  --frc-3: #F2A600;    /* yellow */
+  --frc-4: #EE7FAC;    /* pink */
+  --frc-avg: #7D8578;  /* category average */
+  --frc-rest: #C3CBBC; /* unticked funds, once any fund is ticked */
+}
+.frc-c1 { --c: var(--frc-1); }
+.frc-c2 { --c: var(--frc-2); }
+.frc-c3 { --c: var(--frc-3); }
+.frc-c4 { --c: var(--frc-4); }
+.frc-cavg { --c: var(--frc-avg); }
+.frc-crest { --c: var(--frc-rest); }
+.fr-swatch, .frc-key { display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 3px; background: var(--c); }
+.fr-swatch { margin-right: 0.4rem; vertical-align: 0; }
+
 /* ---- Filters ------------------------------------------------------------ */
 .fr-toolbar {
   display: grid;
@@ -28,6 +51,35 @@
 }
 
 .fr-status { margin-bottom: var(--space-2); font-size: 0.8125rem; color: var(--grey-600); max-width: none; }
+
+/* Status line with the Table / Chart switch on its right. */
+.fr-viewbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); margin-bottom: var(--space-2); }
+.fr-viewbar .fr-status { margin-bottom: 0; }
+.fr-viewbar .fr-status.is-error { flex: 1 1 100%; }
+.fr-view { display: inline-flex; flex: none; padding: 3px; border: 1px solid var(--line-strong); border-radius: var(--r-pill); background: var(--white); }
+.fr-view[hidden] { display: none; }
+.fr-view__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 34px;
+  padding: 0.25rem 0.9rem;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: none;
+  color: var(--grey-600);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--dur-ui) ease, color var(--dur-ui) ease;
+}
+.fr-view__btn svg { width: 16px; height: 16px; }
+.fr-view__btn[aria-pressed="true"] { background: var(--green-700); color: var(--white); }
+.fr-view__btn:focus-visible { box-shadow: var(--focus); }
+@media (hover: hover) and (pointer: fine) {
+  .fr-view__btn[aria-pressed="false"]:hover { color: var(--green-700); background: var(--green-50); }
+}
 .fr-status.is-error { padding: var(--space-4); border-radius: var(--r-sm); background: #FCEBEA; color: #8C1D18; font-weight: 500; }
 
 /* ---- Table -------------------------------------------------------------- */
@@ -153,6 +205,117 @@
   .fr-table th, .fr-table td { padding-inline: 0.5rem; }
 }
 
+/* ---- Chart view: one bar per fund ------------------------------------------ */
+/* Same box as the table: a tinted head (measure buttons, average key) that sticks under the site
+   header, then one row per fund: tick box, place, name, bar from zero, figure. */
+.fr-chart[hidden] { display: none; }
+.fr-chart__head {
+  position: sticky;
+  top: var(--header-h);
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line);
+  border-bottom-color: var(--line-strong);
+  border-radius: var(--r-md) var(--r-md) 0 0;
+  background: var(--green-50);
+}
+.fr-metric { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.fr-metric__btn {
+  min-height: 32px;
+  padding: 0.2rem 0.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-pill);
+  background: var(--white);
+  color: var(--black);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--dur-ui) ease, border-color var(--dur-ui) ease, color var(--dur-ui) ease;
+}
+.fr-metric__btn[aria-pressed="true"] { background: var(--green-700); border-color: var(--green-700); color: var(--white); }
+.fr-metric__btn[data-dir="desc"]::after { content: " ↓"; }
+.fr-metric__btn[data-dir="asc"]::after { content: " ↑"; }
+.fr-metric__btn:focus-visible { box-shadow: var(--focus); }
+@media (hover: hover) and (pointer: fine) {
+  .fr-metric__btn[aria-pressed="false"]:hover { border-color: var(--green-700); color: var(--green-700); }
+}
+.fr-chart__key { display: flex; align-items: center; gap: 0.45rem; font-size: 0.8125rem; color: var(--grey-600); max-width: none; }
+.fr-chart__key strong { color: var(--black); font-variant-numeric: tabular-nums; }
+.fr-chart__avgkey { width: 2px; height: 16px; border-radius: 1px; background: var(--grey-600); } /* mirrors the line it names */
+
+.fr-rank {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-top: 0;
+  border-radius: 0 0 var(--r-md) var(--r-md);
+  background: var(--white);
+  font-size: 0.875rem;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+.fr-rank__row {
+  display: grid;
+  grid-template-columns: 20px 1.6rem minmax(12rem, 20rem) minmax(0, 1fr) 6.5rem;
+  align-items: center;
+  column-gap: 0.6rem;
+  min-height: 36px;
+  padding: 0 0.75rem;
+}
+.fr-rank__row:nth-child(even) { background: var(--off-white); }
+.fr-rank__row.is-picked { background: var(--green-100); }
+.fr-rank__row:last-child { border-radius: 0 0 var(--r-md) var(--r-md); }
+@media (hover: hover) and (pointer: fine) {
+  .fr-rank__row:hover { background: var(--green-50); }
+}
+.fr-rank__row .fr-pick, .fr-rank__row .fr-place { grid-row: auto; padding-top: 0; }
+.fr-rank__fund { min-width: 0; padding-block: 0.4rem; }
+/* The track stretches to the row's full height so the average line runs unbroken down the list. */
+.fr-rank__track { position: relative; align-self: stretch; }
+.fr-rank__zero, .fr-rank__avg { position: absolute; top: 0; bottom: 0; left: var(--x); }
+.fr-rank__zero { width: 1px; background: var(--line-strong); }
+.fr-rank__avg { z-index: 1; width: 2px; margin-left: -1px; background: var(--grey-600); }
+.fr-rank__bar {
+  position: absolute;
+  top: 50%;
+  left: var(--x);
+  width: max(2px, var(--w));
+  height: 12px;
+  translate: 0 -50%;
+  border-radius: 0 4px 4px 0; /* rounded at the figure's end, square at zero */
+  background: var(--c);
+}
+.fr-rank__bar.is-neg { border-radius: 4px 0 0 4px; }
+.fr-rank__value { color: var(--black); font-weight: 600; text-align: right; white-space: nowrap; }
+.fr-chart__note { margin-top: var(--space-2); font-size: 0.8125rem; color: var(--grey-500); max-width: none; }
+
+/* Phones: the bar drops under the name, the figure sits beside the name; the measure buttons
+   scroll sideways on one line, and the head doesn't stick (it would cover too much). */
+@media (max-width: 47.99rem) {
+  .fr-chart__head { position: static; padding: 0.5rem; }
+  .fr-metric { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; padding-bottom: 2px; scrollbar-width: none; }
+  .fr-rank__row {
+    grid-template-columns: 20px 1.4rem minmax(0, 1fr) auto;
+    grid-template-areas: "pick place fund value" ". . track track";
+    row-gap: 0.3rem;
+    padding: 0.5rem 0.6rem;
+  }
+  .fr-rank__row .fr-pick { grid-area: pick; }
+  .fr-rank__row .fr-place { grid-area: place; }
+  .fr-rank__fund { grid-area: fund; padding-block: 0; }
+  .fr-rank__value { grid-area: value; align-self: start; }
+  .fr-rank__track { grid-area: track; height: 14px; align-self: auto; }
+  .fr-rank__avg { top: -3px; bottom: -3px; }
+}
+
 /* ---- Search: matches in other categories -------------------------------- */
 .fr-other {
   display: flex;
@@ -263,6 +426,8 @@
 .fr-dialog__body { overflow: auto; padding: var(--space-2) var(--space-5) var(--space-4); }
 .fr-dialog__note { padding: var(--space-3) var(--space-5) var(--space-4); border-top: 1px solid var(--line); font-size: 0.75rem; color: var(--grey-500); max-width: none; }
 
+/* The table scrolls sideways on its own (4 funds don't fit a phone); the chart above stays put. */
+.fr-compare-wrap { position: relative; overflow-x: auto; overscroll-behavior-x: contain; }
 .fr-compare { width: 100%; border-collapse: collapse; font-size: 0.875rem; line-height: 1.4; font-variant-numeric: tabular-nums; }
 .fr-compare th, .fr-compare td { padding: 0.55rem 0.75rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
 .fr-compare thead th { min-width: 10rem; vertical-align: bottom; }
@@ -299,6 +464,63 @@
   vertical-align: 1px;
 }
 
+.fr-compare__name .fr-swatch { vertical-align: 0; }
+
+/* ---- Compare window chart: returns by period ------------------------------ */
+.frc { margin: var(--space-3) 0 var(--space-5); }
+.frc__title { font-size: 1rem; color: var(--black); }
+.frc__sub { margin-top: 0.2rem; font-size: 0.75rem; color: var(--grey-500); max-width: none; }
+.frc-legend { display: flex; flex-wrap: wrap; gap: 0.35rem 1.1rem; margin: var(--space-3) 0 var(--space-2); padding: 0; list-style: none; font-size: 0.8125rem; color: var(--black); }
+.frc-legend li { display: inline-flex; align-items: center; gap: 0.45rem; }
+.frc-chart { position: relative; min-height: 210px; }
+.frc-svg { display: block; overflow: visible; }
+.frc-grid line { stroke: var(--line); stroke-width: 1; }
+.frc-grid line.frc-zero { stroke: var(--line-strong); }
+.frc-grid text { fill: var(--grey-500); font-size: 11px; font-family: var(--font-body); font-variant-numeric: tabular-nums; }
+.frc-x text { fill: var(--grey-600); font-size: 12px; font-weight: 600; font-family: var(--font-body); }
+.frc-col { fill: var(--c); }
+.frc-none { fill: var(--grey-500); font-size: 12px; font-family: var(--font-body); }
+.frc-group { transition: opacity 150ms ease; }
+.frc-group.is-dim { opacity: 0.35; }
+.frc-hits rect { cursor: crosshair; }
+/* Columns grow from the zero line when the window opens, one period after another. */
+.frc-svg--grow .frc-col {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: frc-grow 520ms var(--ease-out) both;
+  animation-delay: var(--d, 0ms);
+}
+.frc-svg--grow .frc-col.is-neg { transform-origin: 50% 0; }
+@keyframes frc-grow {
+  from { transform: scaleY(0); }
+}
+.frc-tip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  display: grid;
+  gap: 0.3rem;
+  width: max-content;
+  max-width: min(20rem, 100%);
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--r-sm);
+  background: var(--black);
+  color: rgb(255 255 255 / 0.8);
+  font-size: 0.75rem;
+  line-height: 1.35;
+  box-shadow: var(--shadow-2);
+  pointer-events: none;
+}
+.frc-tip[hidden] { display: none; }
+/* Phones: no room beside the columns, so the figures show in a panel under the chart. */
+.frc-tip--below { position: relative; width: auto; max-width: none; margin-top: var(--space-2); box-shadow: none; }
+.frc-tip__title { color: var(--white); font-weight: 600; }
+.frc-tip__row { display: grid; grid-template-columns: 12px auto minmax(0, 1fr); align-items: center; gap: 0.5rem; }
+.frc-tip__key { width: 12px; height: 0; border-top: 2px solid var(--c); border-radius: 1px; } /* a short line key */
+.frc-tip__row b { min-width: 3.8rem; color: var(--white); font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+
 @media (prefers-reduced-motion: reduce) {
   .fr-bar, .fr-dialog[open] { animation: none; }
+  .frc-svg--grow .frc-col { animation: none; }
 }

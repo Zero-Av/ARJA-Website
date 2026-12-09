@@ -1,7 +1,9 @@
 // @ts-check
 // Fund Returns page. Reads fund-data/funds.json, which fund-data-job/update_fund_data.py rewrites
 // on the hosting each day after AMFI publishes NAVs, and shows one SEBI category at a time: a
-// sortable table with the category average, and a side-by-side view of up to 4 funds.
+// sortable table (or the same funds as ranked bars) with the category average, and a side-by-side
+// view of up to 4 funds with a chart of their returns.
+import { renderReturnsChart } from "./fund-charts.js";
 
 /**
  * @typedef {{ code: string, name: string, amc: number, cat: number, nav: number, date: string,
@@ -16,6 +18,8 @@ const MAX_PICK = 4;
 const STALE_AFTER_DAYS = 4; // weekends and holidays bring no new NAVs; a longer gap means the job stopped
 const PERIODS = ["1 month", "6 months", "1 year", "3 years", "5 years"]; // same order as fund.ret
 const SORT_LABELS = ["1-month", "6-month", "1-year", "3-year", "5-year"];
+const SHORT_PERIODS = ["1M", "6M", "1Y", "3Y", "5Y"];
+const LONG_PERIODS = ["1-month return", "6-month return", "1-year return, per year", "3-year return, per year", "5-year return, per year"];
 const DEFAULT_CATEGORY = "large-cap-fund";
 
 const navFormat = new Intl.NumberFormat("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 4 });
@@ -43,6 +47,19 @@ function valueOf(/** @type {Fund} */ f, /** @type {string} */ key) {
   if (key === "ter") return f.ter;
   if (key === "aum") return f.aum;
   return f.ret[Number(key.slice(1))];
+}
+
+/** Mean of the values that exist, or null when none do. */
+function average(/** @type {(number|null)[]} */ values) {
+  const present = /** @type {number[]} */ (values.filter((v) => v != null));
+  return present.length ? present.reduce((s, v) => s + v, 0) / present.length : null;
+}
+
+/** A figure as the chart rows show it: returns and expense ratio in %, fund size in crore. */
+function metricText(/** @type {string} */ key, /** @type {number} */ v) {
+  if (key === "aum") return `${croreFormat.format(v)} cr`;
+  if (key === "ter") return `${v.toFixed(2)}%`;
+  return pct(v);
 }
 
 /** Natural direction for each column: highest return and biggest fund first, cheapest first, A to Z. */
@@ -82,11 +99,29 @@ function start(root) {
     clear: $("[data-fr-clear]"),
     dialog: /** @type {HTMLDialogElement} */ ($("[data-fr-dialog]")),
     compare: $("[data-fr-compare]"),
+    view: $("[data-fr-view]"),
+    chart: $("[data-fr-chart]"),
+    metric: $("[data-fr-metric]"),
+    chartKey: $("[data-fr-chart-key]"),
+    rank: $("[data-fr-rank]"),
+    chartNote: $("[data-fr-chart-note]"),
   };
 
   /** @type {FundData} */ let data;
   /** @type {Fund[][]} */ let byCategory = [];
-  const state = { cat: 0, amc: "", query: "", sort: "r2", dir: -1, /** @type {string[]} */ picked: [] };
+  const state = {
+    cat: 0,
+    amc: "",
+    query: "",
+    sort: "r2",
+    dir: -1,
+    view: "table", // or "chart": the same funds as ranked bars
+    /** @type {string[]} */ picked: [],
+    // Each ticked fund keeps its colour (slot 0-3) until it is unticked, so the charts never
+    // repaint a fund when another one is added or removed.
+    /** @type {Map<string, number>} */ slots: new Map(),
+  };
+  const colorOf = (/** @type {string} */ code) => `frc-c${(state.slots.get(code) ?? 0) + 1}`;
 
   fetch(root.dataset.src ?? "", { cache: "no-cache" }) // revalidate: the file changes every day
     .then((r) => {
@@ -144,9 +179,26 @@ function start(root) {
       state.sort = key;
       render();
     });
-    ui.rows.addEventListener("change", (e) => {
+    const onTick = (/** @type {Event} */ e) => {
       const box = /** @type {HTMLInputElement} */ (e.target);
       if (box.dataset.code) togglePick(box.dataset.code, box.checked);
+    };
+    ui.rows.addEventListener("change", onTick);
+    ui.rank.addEventListener("change", onTick);
+    ui.view.addEventListener("click", (e) => {
+      const button = /** @type {HTMLElement} */ (e.target).closest("[data-view]");
+      if (!(button instanceof HTMLElement) || button.dataset.view === state.view) return;
+      state.view = button.dataset.view === "chart" ? "chart" : "table";
+      if (state.view === "chart" && state.sort === "name") [state.sort, state.dir] = ["r2", -1]; // bars need a figure
+      render();
+    });
+    ui.metric.addEventListener("click", (e) => {
+      const button = /** @type {HTMLElement} */ (e.target).closest("[data-metric]");
+      if (!(button instanceof HTMLElement)) return;
+      const key = button.dataset.metric ?? "r2";
+      state.dir = key === state.sort ? -state.dir : defaultDir(key);
+      state.sort = key;
+      render();
     });
     ui.other.addEventListener("click", (e) => {
       const button = /** @type {HTMLElement} */ (e.target).closest("[data-cat]");
@@ -155,6 +207,7 @@ function start(root) {
     ui.open.addEventListener("click", openCompare);
     ui.clear.addEventListener("click", () => {
       state.picked = [];
+      state.slots.clear();
       render();
     });
     ui.compare.addEventListener("click", (e) => {
@@ -170,7 +223,7 @@ function start(root) {
     });
     window.addEventListener("hashchange", fromHash);
 
-    ui.wrap.hidden = false;
+    ui.view.hidden = false;
     if (!fromHash()) selectCategory(Math.max(0, data.categories.findIndex((c) => c.id === DEFAULT_CATEGORY)), false);
   }
 
@@ -228,54 +281,19 @@ function start(root) {
 
     const match = matcher();
     const shown = sorted.filter((f) => (!state.amc || f.amc === Number(state.amc)) && (!match || match(f)));
-    const full = state.picked.length >= MAX_PICK;
+    const isChart = state.view === "chart";
+    ui.wrap.hidden = isChart;
+    ui.chart.hidden = !isChart;
+    ui.view.querySelectorAll("[data-view]").forEach((b) => b.setAttribute("aria-pressed", String(/** @type {HTMLElement} */ (b).dataset.view === state.view)));
+    if (isChart) renderChart(shown, place);
+    else renderTable(shown, place);
 
-    ui.rows.innerHTML = shown
-      .map((f) => {
-        const picked = state.picked.includes(f.code);
-        // The fund house goes under the name only when the name doesn't already start with it
-        // ("PPFAS" under "Parag Parikh Flexi Cap Fund", not "HDFC" under "HDFC Large Cap Fund").
-        const amc = data.amcs[f.amc];
-        const named = f.name.toLowerCase().startsWith(amc.split(" ")[0].toLowerCase());
-        const meta = [named ? "" : esc(amc), f.was ? `formerly ${esc(f.was)}` : ""].filter(Boolean).join(" · ");
-        const cells = f.ret
-          .map((v, i) => `<td class="fr-num${state.sort === `r${i}` ? " is-sorted" : ""}">${pct(v)}</td>`)
-          .join("");
-        return `<tr${picked ? ' class="is-picked"' : ""}>
-<th scope="row" class="fr-col-fund"><div class="fr-fund">
-<input class="fr-pick" type="checkbox" data-code="${f.code}" aria-label="Compare ${esc(f.name)}"${picked ? " checked" : ""}${full && !picked ? " disabled" : ""}>
-<span class="fr-place">${place.get(f.code) ?? ""}</span>
-<span class="fr-fund__name">${esc(f.name)}${f.dup ? ` <span class="fr-fund__meta">(scheme code ${f.code})</span>` : ""}</span>
-${meta ? `<span class="fr-fund__meta">${meta}</span>` : ""}</div></th>
-<td class="fr-num">${navFormat.format(f.nav)}${f.date !== data.navDate ? `<span class="fr-fund__meta">${shortDate(f.date)}</span>` : ""}</td>${cells}
-<td class="fr-num${state.sort === "ter" ? " is-sorted" : ""}">${f.ter == null ? NA : `${f.ter.toFixed(2)}%`}</td>
-<td class="fr-num${state.sort === "aum" ? " is-sorted" : ""}">${f.aum == null ? NA : croreFormat.format(f.aum)}</td>
-<td class="fr-risk">${f.risk ? esc(f.risk) : NA}</td></tr>`;
-      })
-      .join("");
-
-    // Category average (all funds in the category, whatever the filters).
     const all = byCategory[state.cat];
-    const mean = (/** @type {(f: Fund) => number|null} */ get) => {
-      const values = all.map(get).filter((v) => v != null);
-      return values.length ? values.reduce((s, v) => s + /** @type {number} */ (v), 0) / values.length : null;
-    };
-    const avgTer = mean((f) => f.ter);
-    ui.avg.innerHTML = `<tr><th scope="row" class="fr-col-fund"><div class="fr-fund"><span class="fr-fund__name">Category average <span class="fr-fund__count">(${all.length} funds)</span></span></div></th>
-<td class="fr-num"></td>${PERIODS.map((_, i) => `<td class="fr-num">${pct(mean((f) => f.ret[i]))}</td>`).join("")}
-<td class="fr-num">${avgTer == null ? NA : `${avgTer.toFixed(2)}%`}</td><td class="fr-num"></td><td></td></tr>`;
-
-    // Sort state on the column headings.
-    ui.head.querySelectorAll("th[data-key]").forEach((th) => {
-      const key = /** @type {HTMLElement} */ (th).dataset.key;
-      if (key === state.sort) th.setAttribute("aria-sort", state.dir > 0 ? "ascending" : "descending");
-      else th.removeAttribute("aria-sort");
-    });
-
     const sortLabel =
       state.sort === "name" ? "fund name" : state.sort === "ter" ? "expense ratio" : state.sort === "aum" ? "fund size" : `${SORT_LABELS[Number(state.sort.slice(1))]} return`;
     const order = state.sort === "name" ? (state.dir > 0 ? "A to Z" : "Z to A") : state.dir > 0 ? "lowest first" : "highest first";
     ui.caption.textContent = `${category.name}: ${shown.length} of ${all.length} funds, sorted by ${sortLabel}, ${order}`;
+    ui.rank.setAttribute("aria-label", `${category.name}, ${sortLabel}, ${order}`);
     ui.status.classList.remove("is-error");
     ui.status.textContent =
       shown.length === all.length
@@ -304,9 +322,114 @@ ${meta ? `<span class="fr-fund__meta">${meta}</span>` : ""}</div></th>
     renderBar();
   }
 
+  /** Fund name with the fund house under it when the name doesn't already start with it
+      ("PPFAS" under "Parag Parikh Flexi Cap Fund", not "HDFC" under "HDFC Large Cap Fund"). */
+  function fundLabel(/** @type {Fund} */ f, /** @type {boolean} */ picked) {
+    const amc = data.amcs[f.amc];
+    const named = f.name.toLowerCase().startsWith(amc.split(" ")[0].toLowerCase());
+    const meta = [named ? "" : esc(amc), f.was ? `formerly ${esc(f.was)}` : ""].filter(Boolean).join(" · ");
+    const swatch = picked ? `<i class="fr-swatch ${colorOf(f.code)}" aria-hidden="true"></i>` : "";
+    return `<span class="fr-fund__name">${swatch}${esc(f.name)}${f.dup ? ` <span class="fr-fund__meta">(scheme code ${f.code})</span>` : ""}</span>
+${meta ? `<span class="fr-fund__meta">${meta}</span>` : ""}`;
+  }
+
+  /** Tick box for comparing a fund (disabled once 4 are ticked, unless it is one of them). */
+  function pickBox(/** @type {Fund} */ f, /** @type {boolean} */ picked) {
+    const full = state.picked.length >= MAX_PICK;
+    return `<input class="fr-pick" type="checkbox" data-code="${f.code}" aria-label="Compare ${esc(f.name)}"${picked ? " checked" : ""}${full && !picked ? " disabled" : ""}>`;
+  }
+
+  /**
+   * Chart view: one row per fund with its figure for the chosen measure as a bar from zero, in the
+   * same order as the table would be, and a line at the category average. Nothing ticked: every bar
+   * in the first chart colour. Funds ticked: those keep their compare colours, the rest turn grey.
+   * @param {Fund[]} shown @param {Map<string, number>} place
+   */
+  function renderChart(shown, place) {
+    const key = state.sort;
+    ui.metric.querySelectorAll("[data-metric]").forEach((node) => {
+      const b = /** @type {HTMLElement} */ (node);
+      const on = b.dataset.metric === key;
+      b.setAttribute("aria-pressed", String(on));
+      if (on) b.dataset.dir = state.dir > 0 ? "asc" : "desc"; // arrow; pressing it again flips the order
+      else delete b.dataset.dir;
+    });
+    const withValue = shown.filter((f) => valueOf(f, key) != null);
+    const values = withValue.map((f) => /** @type {number} */ (valueOf(f, key)));
+    // Average fund size isn't shown (a few very large funds skew it); the table leaves it out too.
+    const avg = key === "aum" ? null : average(byCategory[state.cat].map((f) => /** @type {number|null} */ (valueOf(f, key))));
+    const lo = Math.min(0, ...values, avg ?? 0);
+    const hi = Math.max(0, ...values, avg ?? 0);
+    const pos = (/** @type {number} */ v) => (((v - lo) / (hi - lo || 1)) * 100).toFixed(2);
+    const zero = pos(0);
+    const anyPicked = state.picked.length > 0;
+
+    ui.chartKey.innerHTML =
+      avg == null ? "" : `<span class="fr-chart__avgkey" aria-hidden="true"></span>Category average <strong>${metricText(key, avg)}</strong>`;
+    ui.rank.innerHTML = withValue
+      .map((f) => {
+        const v = /** @type {number} */ (valueOf(f, key));
+        const picked = state.picked.includes(f.code);
+        const color = picked ? colorOf(f.code) : anyPicked ? "frc-crest" : "frc-c1";
+        const [from, to] = v < 0 ? [pos(v), zero] : [zero, pos(v)];
+        return `<li class="fr-rank__row${picked ? " is-picked" : ""}">${pickBox(f, picked)}
+<span class="fr-place">${place.get(f.code) ?? ""}</span>
+<span class="fr-rank__fund">${fundLabel(f, false)}</span>
+<span class="fr-rank__track" aria-hidden="true"><span class="fr-rank__zero" style="--x:${zero}%"></span><span class="fr-rank__bar ${color}${v < 0 ? " is-neg" : ""}" style="--x:${from}%;--w:${(Number(to) - Number(from)).toFixed(2)}%"></span>${avg == null ? "" : `<span class="fr-rank__avg" style="--x:${pos(avg)}%"></span>`}</span>
+<span class="fr-rank__value">${metricText(key, v)}</span></li>`;
+      })
+      .join("");
+    const missing = shown.length - withValue.length;
+    const what = key === "ter" ? "expense ratio" : key === "aum" ? "fund size" : `${SORT_LABELS[Number(key.slice(1))]} return`;
+    ui.chartNote.hidden = missing === 0;
+    ui.chartNote.textContent =
+      missing === 0 ? "" : `${missing} ${missing === 1 ? "fund has" : "funds have"} no ${what} yet (usually newer funds) and ${missing === 1 ? "isn't" : "aren't"} shown here. The table lists every fund.`;
+  }
+
+  /** Table view rows, the category average row and the sort marks on the headings. */
+  function renderTable(/** @type {Fund[]} */ shown, /** @type {Map<string, number>} */ place) {
+    ui.rows.innerHTML = shown
+      .map((f) => {
+        const picked = state.picked.includes(f.code);
+        const cells = f.ret
+          .map((v, i) => `<td class="fr-num${state.sort === `r${i}` ? " is-sorted" : ""}">${pct(v)}</td>`)
+          .join("");
+        return `<tr${picked ? ' class="is-picked"' : ""}>
+<th scope="row" class="fr-col-fund"><div class="fr-fund">
+${pickBox(f, picked)}
+<span class="fr-place">${place.get(f.code) ?? ""}</span>
+${fundLabel(f, picked)}</div></th>
+<td class="fr-num">${navFormat.format(f.nav)}${f.date !== data.navDate ? `<span class="fr-fund__meta">${shortDate(f.date)}</span>` : ""}</td>${cells}
+<td class="fr-num${state.sort === "ter" ? " is-sorted" : ""}">${f.ter == null ? NA : `${f.ter.toFixed(2)}%`}</td>
+<td class="fr-num${state.sort === "aum" ? " is-sorted" : ""}">${f.aum == null ? NA : croreFormat.format(f.aum)}</td>
+<td class="fr-risk">${f.risk ? esc(f.risk) : NA}</td></tr>`;
+      })
+      .join("");
+
+    // Category average (all funds in the category, whatever the filters).
+    const all = byCategory[state.cat];
+    const avgTer = average(all.map((f) => f.ter));
+    ui.avg.innerHTML = `<tr><th scope="row" class="fr-col-fund"><div class="fr-fund"><span class="fr-fund__name">Category average <span class="fr-fund__count">(${all.length} funds)</span></span></div></th>
+<td class="fr-num"></td>${PERIODS.map((_, i) => `<td class="fr-num">${pct(average(all.map((f) => f.ret[i])))}</td>`).join("")}
+<td class="fr-num">${avgTer == null ? NA : `${avgTer.toFixed(2)}%`}</td><td class="fr-num"></td><td></td></tr>`;
+
+    // Sort state on the column headings.
+    ui.head.querySelectorAll("th[data-key]").forEach((th) => {
+      const key = /** @type {HTMLElement} */ (th).dataset.key;
+      if (key === state.sort) th.setAttribute("aria-sort", state.dir > 0 ? "ascending" : "descending");
+      else th.removeAttribute("aria-sort");
+    });
+  }
+
   function togglePick(/** @type {string} */ code, /** @type {boolean} */ on) {
     state.picked = state.picked.filter((c) => c !== code);
-    if (on && state.picked.length < MAX_PICK) state.picked.push(code);
+    state.slots.delete(code);
+    if (on && state.picked.length < MAX_PICK) {
+      state.picked.push(code);
+      // The lowest colour no other ticked fund is using.
+      const used = new Set(state.slots.values());
+      state.slots.set(code, [0, 1, 2, 3].find((s) => !used.has(s)) ?? 0);
+    }
     render();
   }
 
@@ -319,9 +442,10 @@ ${meta ? `<span class="fr-fund__meta">${meta}</span>` : ""}</div></th>
   }
 
   function openCompare() {
-    renderCompare();
+    // Open first: the chart is drawn at the dialog's real width, which is 0 while it is closed.
     if (typeof ui.dialog.showModal === "function") ui.dialog.showModal();
     else ui.dialog.setAttribute("open", "");
+    renderCompare();
   }
 
   function renderCompare() {
@@ -340,23 +464,36 @@ ${meta ? `<span class="fr-fund__meta">${meta}</span>` : ""}</div></th>
     const mark = (/** @type {string} */ html, /** @type {boolean} */ on, /** @type {string} */ word) =>
       on ? `${html} <span class="fr-best">${word}</span>` : html;
 
+    const avgReturns = PERIODS.map((_, i) => average(categoryFunds.map((f) => f.ret[i])));
     const returnRows = PERIODS.map((label, i) => {
       const values = funds.map((f) => f.ret[i]);
       const top = best(values, 1);
-      const avgValues = categoryFunds.map((f) => f.ret[i]).filter((v) => v != null);
-      const avg = avgValues.length ? avgValues.reduce((s, v) => s + /** @type {number} */ (v), 0) / avgValues.length : null;
-      return row(label, values.map((v) => mark(pct(v), v != null && v === top, "Highest")), pct(avg));
+      return row(label, values.map((v) => mark(pct(v), v != null && v === top, "Highest")), pct(avgReturns[i]));
     }).join("");
     const ters = funds.map((f) => f.ter);
     const cheapest = best(ters, -1);
-    const categoryTers = categoryFunds.map((f) => f.ter).filter((v) => v != null);
-    const avgTer = categoryTers.length ? categoryTers.reduce((s, v) => s + /** @type {number} */ (v), 0) / categoryTers.length : null;
+    const avgTer = average(categoryFunds.map((f) => f.ter));
 
-    ui.compare.innerHTML = `<table class="fr-compare">
+    // Chart series: the funds in the order of the table's columns, then the category average
+    // (only when every fund is in the same category, as for the table's average column).
+    const series = funds.map((f) => ({ name: f.name, color: colorOf(f.code), values: f.ret }));
+    if (sameCategory) series.push({ name: "Category average", color: "frc-cavg", values: avgReturns });
+    const legend = series
+      .map((s) => `<li><i class="frc-key ${s.color}" aria-hidden="true"></i>${esc(s.name)}</li>`)
+      .join("");
+
+    ui.compare.innerHTML = `<section class="frc" aria-labelledby="frc-title">
+<h3 class="frc__title" id="frc-title">Returns by period</h3>
+<p class="frc__sub">1M and 6M: absolute returns. 1Y, 3Y and 5Y: per year (CAGR). Point at a period to see its figures; the table below lists them all.</p>
+<ul class="frc-legend">${legend}</ul>
+<div class="frc-chart" data-frc-chart></div>
+</section>
+<div class="fr-compare-wrap">
+<table class="fr-compare">
 <caption class="sr-only">The ticked funds side by side</caption>
 <thead><tr><th scope="col"><span class="sr-only">Detail</span></th>${funds
       .map(
-        (f) => `<th scope="col"><span class="fr-compare__name">${esc(f.name)}</span>
+        (f) => `<th scope="col"><span class="fr-compare__name"><i class="fr-swatch ${colorOf(f.code)}" aria-hidden="true"></i>${esc(f.name)}</span>
 <button class="fr-compare__remove" type="button" data-unpick="${f.code}">Remove<span class="sr-only"> ${esc(f.name)}</span></button></th>`,
       )
       .join("")}${sameCategory ? '<th scope="col" class="fr-compare__avg">Category average</th>' : ""}</tr></thead>
@@ -369,6 +506,13 @@ ${row("Expense ratio", ters.map((v) => mark(v == null ? NA : `${v.toFixed(2)}%`,
 ${row("Fund size (₹ cr)", funds.map((f) => (f.aum == null ? NA : croreFormat.format(f.aum))))}
 ${row("Risk level", funds.map((f) => (f.risk ? esc(f.risk) : NA)))}
 ${row("Benchmark", funds.map((f) => (f.benchmark ? esc(f.benchmark) : NA)))}
-</tbody></table>`;
+</tbody></table>
+</div>`;
+
+    renderReturnsChart(/** @type {HTMLElement} */ (ui.compare.querySelector("[data-frc-chart]")), {
+      labels: SHORT_PERIODS,
+      longLabels: LONG_PERIODS,
+      series,
+    });
   }
 }
