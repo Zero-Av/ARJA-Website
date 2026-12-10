@@ -1,13 +1,10 @@
 # Builds the site and publishes it to GitHub Pages on every push to main.
 # One-time setup on GitHub: Settings > Pages > Build and deployment > Source: "GitHub Actions".
-# For now (Dec 2026) pushes to the fund-returns-page branch publish too, so its work can be seen
-# live before it is merged. That branch must also be allowed under Settings > Environments >
-# github-pages > Deployment branches and tags. Whichever branch was pushed last is what's live.
 name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: [main, fund-returns-page]
+    branches: [main]
   workflow_dispatch: # lets you re-run it by hand from the Actions tab
 
 permissions:
