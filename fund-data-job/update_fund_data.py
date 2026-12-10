@@ -26,6 +26,7 @@ Usage:
 
 import argparse
 import calendar
+import csv
 import datetime as dt
 import gzip
 import hashlib
@@ -47,6 +48,10 @@ from collections import Counter, defaultdict
 # --------------------------------------------------------------------------------------
 
 NAV_ALL_URL = "https://portal.amfiindia.com/spages/NAVAll.txt"
+# AMFI's scheme master (about 4 MB): every scheme code with its full plan and option name. Some fund
+# houses leave NAVAll.txt's plan and option columns blank (Motilal Oswal, HSBC, Navi, UTI...); this
+# names those rows, e.g. "Motilal Oswal Midcap Fund-Regular Plan-Growth Option".
+SCHEME_MASTER_URL = "https://portal.amfiindia.com/DownloadSchemeData_Po.aspx?mf=0"
 # tp=1: open-ended schemes only (a one-week window is about 4 MB).
 NAV_HISTORY_URL = ("https://portal.amfiindia.com/DownloadNAVHistoryReport_Po.aspx"
                    "?tp=1&frmdt={start}&todt={end}")
@@ -87,6 +92,11 @@ STALE_DAYS = 7
 MIN_FUNDS = 800              # AMFI's file had about 2,000 regular growth funds in Dec 2026
 MIN_SHARE_OF_LAST_RUN = 0.85  # fewer funds than 85% of the last run = something went wrong
 MIN_SHARE_WITH_1M = 0.80      # most funds are older than a month, so most must have a 1M return
+# Funds on AMFI's Fund Performance list (with a regular plan) that may be missing from ours before
+# the job reports it as a problem. Two were expected in Dec 2026: LIC MF Unit Linked Insurance
+# Scheme (IDCW only, no growth option) and UTI Master Equity Plan Unit Scheme (close-ended in
+# AMFI's NAV file and scheme master, open-ended on the performance list).
+MAX_MISSING_FROM_PERFORMANCE = 5
 
 # SEBI categories. AMFI's file is moving schemes from the 2017 category names to the names
 # in SEBI's circular of 26 February 2026 (for example "Low Duration" became "Ultra Short to
@@ -304,19 +314,57 @@ def map_category(raw):
     return "Other", tidy(raw.split(" - ", 1)[-1])
 
 
-def is_regular_growth(plan, option, name):
-    if "regular" not in plan.lower():
+# The growth option goes by several names: "Growth", "Growth Option", "Cumulative" (ICICI Prudential).
+GROWTH_OPTION = re.compile(r"\b(?:growth|cumulative|accumulation)\b", re.I)
+# Options that are not the growth option: pay-outs (IDCW, often only named by how often they pay),
+# bonus units, side pockets ("SG 1 Regular Growth"), closed plans ("Defunct Growth") and the special
+# plans for unclaimed redemptions, which share the fund's name but nobody invests in.
+# (Old retail or institutional growth plans are sorted out later by resolve_same_names: for some
+# funds, such as Franklin India Liquid Fund, the "Super Institutional" plan is the current one.)
+NOT_GROWTH_OPTION = re.compile(
+    r"idcw|dividend|bonus|pay-?out|reinvest|unclaimed|investor education|defunct|segregat|\bsg ?\d|"
+    r"\b(?:daily|weekly|fortnightly|monthly|quarterly|half[- ]?yearly|annual|periodic)\b", re.I)
+# Some schemes that once split off a side pocket carry a note in their name, e.g. "Nippon India
+# Credit Risk Fund (Existing Number of Segregated Portfolios - 1)". The scheme itself is an ordinary
+# fund: the note is dropped from its name. The side pockets themselves are named differently
+# ("UTI - Credit Risk Fund (Segregated - 06032020)") and are left out.
+SEGREGATED_NOTE = re.compile(
+    r"\s*\(\s*(?:existing\s+)?(?:number|no\.?)\s+of\s+segregated\s+portfolios?\b[^)]*\)"
+    r"|\s*\(\s*the\s+scheme\s+has\s+\d+\s+segregated\s+portfolios?\s*\)", re.I)
+
+
+def plan_and_option(nav_name, scheme_name):
+    """The plan and option part of a scheme master name: 'Motilal Oswal Midcap Fund-Regular
+    Plan-Growth Option' -> '-Regular Plan-Growth Option' (the fund's own name could contain
+    words like 'Dividend' or 'Monthly')."""
+    if nav_name.lower().startswith(scheme_name.lower()):
+        return nav_name[len(scheme_name):]
+    return nav_name
+
+
+def is_regular_growth(plan, option, name, master_label=None):
+    """Is this NAVAll.txt row the regular plan, growth option of a scheme?
+    plan, option: NAVAll's plan and option columns ('Regular Plan', 'Growth Option').
+    master_label: the plan and option as AMFI's scheme master names them ('-Regular Plan-Growth
+    Option'), used where NAVAll leaves a column blank."""
+    plan, option, label = plan.lower(), option.lower(), (master_label or "").lower()
+    if "direct" in plan or "direct" in option:
         return False
-    option = option.lower()
-    if not re.search(r"\bgrowth\b", option):
-        return False
-    # Special plans for unclaimed redemptions share the fund's name but nobody invests in them.
-    # (Old retail or institutional plans are sorted out later by resolve_same_names: for some
-    # funds, such as Franklin India Liquid Fund, the "Super Institutional" plan is the current one.)
-    if re.search(r"idcw|dividend|bonus|payout|reinvest|unclaimed|investor education", option):
+    if plan:
+        if "regular" not in plan:
+            return False
+    elif not label or "direct" in label:
+        return False  # no plan named here or in the scheme master, or the master says direct
+    if not option:
+        # Named by the scheme master ('- Regular Growth'). A regular plan with no option named
+        # anywhere (Tata Nifty 50 Index Fund) has only the growth option.
+        option = label
+        if NOT_GROWTH_OPTION.search(option):
+            return False
+    elif NOT_GROWTH_OPTION.search(option) or not GROWTH_OPTION.search(option):
         return False
     # Segregated portfolios are side pockets of a scheme, not funds anyone can buy.
-    if re.search(r"segregat|unclaimed", name, re.I):
+    if re.search(r"segregat|unclaimed", SEGREGATED_NOTE.sub("", name), re.I):
         return False
     return True
 
@@ -332,8 +380,9 @@ BRAND_SPELLING = {"BNP": "BNP", "TRUSTMF": "TRUSTMF", "ALPHAGREP": "AlphaGrep", 
 
 
 def split_name(raw):
-    """'X Fund (Formerly Known as Y Fund)' -> ('X Fund', 'Y Fund'); all-capital names tidied."""
-    name, former = tidy(raw), None
+    """'X Fund (Formerly Known as Y Fund)' -> ('X Fund', 'Y Fund'); all-capital names tidied;
+    a note about segregated portfolios dropped."""
+    name, former = SEGREGATED_NOTE.sub("", tidy(raw)).strip(), None
     m = FORMER_NAME.search(name)
     if m:
         name, former = name[:m.start()].strip(), m.group(1).strip()
@@ -360,8 +409,33 @@ def split_name(raw):
     return soften(name), soften(former) or None
 
 
-def parse_nav_all(text):
-    """Return the open-ended regular growth funds in AMFI's NAVAll.txt."""
+def fetch_scheme_master(cache_dir):
+    """{scheme code: plan and option name} from AMFI's scheme master (cached for the day)."""
+    path = os.path.join(cache_dir, "scheme-master_%s.csv.gz" % dt.datetime.now(IST).date().isoformat())
+    if os.path.exists(path):
+        with gzip.open(path, "rb") as f:
+            body = f.read()
+    else:
+        body = fetch(SCHEME_MASTER_URL)
+        with gzip.open(path + ".tmp", "wb") as f:
+            f.write(body)
+        os.replace(path + ".tmp", path)
+    rows = csv.reader(io.StringIO(body.decode("utf-8-sig", "replace")))
+    header = [h.strip().lower() for h in next(rows, [])]
+    col_code, col_scheme, col_nav = header.index("code"), header.index("scheme name"), header.index("scheme nav name")
+    labels = {}
+    for row in rows:
+        if len(row) > max(col_code, col_scheme, col_nav):
+            labels[row[col_code].strip()] = plan_and_option(tidy(row[col_nav]), tidy(row[col_scheme]))
+    if len(labels) < 1000:
+        raise RuntimeError("AMFI's scheme master came back almost empty")
+    return labels
+
+
+def parse_nav_all(text, master=None):
+    """Return the open-ended regular growth funds in AMFI's NAVAll.txt. master: {scheme code:
+    plan and option name} from AMFI's scheme master, for rows that leave those columns blank."""
+    master = master or {}
     funds = []
     scheme_type = category = amc = None
     for raw in text.splitlines():
@@ -383,7 +457,7 @@ def parse_nav_all(text):
         code, plan, option = parts[0], parts[-4], parts[-3]
         raw_name = ";".join(parts[3:-4])
         nav, date = parse_number(parts[-2]), parse_amfi_date(parts[-1])
-        if not (code.isdigit() and nav and date and is_regular_growth(plan, option, raw_name)):
+        if not (code.isdigit() and nav and date and is_regular_growth(plan, option, raw_name, master.get(code))):
             continue
         group, cat_name = map_category(category)
         if group is None:
@@ -527,7 +601,9 @@ def fetch_performance():
             data = post("fundperformance", {
                 "maturityType": open_ended, "category": category["id"],
                 "subCategory": sub["id"], "mfid": 0, "reportDate": report_date})
-            rows.extend(data or [])
+            for row in data or []:
+                row["_subCategory"] = sub.get("name") or ""
+                rows.append(row)
             time.sleep(0.3)  # be gentle with AMFI's server
     return parse_amfi_date(report_date), rows
 
@@ -675,6 +751,22 @@ def add_extras(funds, previous):
                     "calculation before trusting this update.", problem=True)
         for line in replaced:
             log("    AMFI's figure used: " + line)
+
+        # The other way round: funds with a regular plan on AMFI's list that ours lacks. A few are
+        # expected (a scheme with no growth option, one AMFI's NAV file calls close-ended); more
+        # mean AMFI or a fund house changed how plans or options are written in NAVAll.txt, and
+        # is_regular_growth needs a look.
+        have_names = set(name_key(f["name"]) for f in funds)
+        have_navs = set(round(f["nav"], 4) for f in funds)
+        missing = sorted(tidy(r.get("schemeName")) for r in rows
+                         if isinstance(r.get("navRegular"), (int, float))
+                         and not re.search(r"\betfs?\b", "%s %s" % (r.get("_subCategory"), r.get("schemeName")), re.I)
+                         and name_key(split_name(r.get("schemeName") or "")[0]) not in have_names
+                         and round(r["navRegular"], 4) not in have_navs)
+        if missing:
+            log("  On AMFI's Fund Performance list with a regular plan but not in ours: %d (%s)"
+                % (len(missing), "; ".join(missing[:15]) + ("..." if len(missing) > 15 else "")),
+                problem=len(missing) > MAX_MISSING_FROM_PERFORMANCE)
     except Exception as error:  # the page still works without these details
         log("Could not read AMFI's fund performance data (%s); kept the last known risk level, "
             "benchmark and fund size." % error, problem=True)
@@ -820,7 +912,13 @@ def run(out_dir, work_dir, force):
         log(up_to_date)
         return
 
-    funds = parse_nav_all(nav_all.decode("utf-8-sig", "replace"))
+    try:
+        master = fetch_scheme_master(cache_dir)
+    except Exception as error:  # only funds listed without a plan or option need it
+        master = {}
+        log("Could not read AMFI's scheme master (%s); funds that AMFI's NAV file lists without a "
+            "plan or option are left out this time." % error, problem=True)
+    funds = parse_nav_all(nav_all.decode("utf-8-sig", "replace"), master)
     if not funds:
         raise RuntimeError("AMFI's NAV file had no funds in it")
     nav_date = Counter(f["date"] for f in funds).most_common(1)[0][0]

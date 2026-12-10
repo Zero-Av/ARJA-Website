@@ -12,6 +12,15 @@ nothing. When there are new NAVs, it:
 1. Downloads AMFI's latest NAV file (about 1.5 MB) and keeps the **Regular plan, Growth option**
    of every open-ended scheme from every fund house, grouped by SEBI category. Exchange traded funds
    are left out because they are bought on the stock exchange.
+   - Some fund houses leave the plan and option columns of that file blank (Motilal Oswal, HSBC,
+     Navi, UTI and others). For those, the job reads the plan and option from AMFI's scheme master
+     (about 4 MB, once a day), e.g. "Motilal Oswal Midcap Fund-Regular Plan-Growth Option".
+   - The growth option is also called "Cumulative" (ICICI Prudential) or "Accumulation".
+   - A note such as "(Existing Number of Segregated Portfolios - 1)" is dropped from a fund's name;
+     the side pockets themselves ("... (Segregated - 06032020)") are left out.
+   - Funds whose last NAV is more than 7 days older than the latest are left out (closed or merged).
+   - Each run compares the list with AMFI's Fund Performance list and logs any fund there with a
+     regular plan that ours lacks (see "If something goes wrong").
 2. Downloads AMFI's past NAVs for 1 month, 6 months, 1, 3 and 5 years ago (5 files of about 4 MB) and
    works out each fund's returns:
    - 1 and 6 months: absolute;
@@ -19,7 +28,7 @@ nothing. When there are new NAVs, it:
 
    This is the same method AMFI uses. Where AMFI publishes its own 1, 3 or 5-year figure for the same
    day, that figure is used: AMFI adjusts for unit-price changes and scheme mergers, which a plain NAV
-   history can't show. In Dec 2026, 3,506 of 3,521 of our figures matched AMFI's to within 0.05
+   history can't show. In Dec 2026, 3,591 of 3,610 of our figures matched AMFI's to within 0.05
    percentage points.
 3. Adds from AMFI's website: expense ratio (TER, regular plan), risk level (riskometer), benchmark
    and fund size (AUM).
@@ -87,7 +96,7 @@ Replace `USERNAME` with the cPanel user name (shown in cPanel on the right, unde
 |---|---|
 | `public_html/fund-data/funds.json` | about 400 KB, replaced each day |
 | `fund-data-job/work/` (log, state, cache of past NAVs) | 2 to 3 MB; cache files older than 3 days are deleted |
-| Download on a day with new NAVs | about 22 MB (latest NAVs, 5 past-NAV files, expense ratios, about 50 small requests for risk level and benchmark) |
+| Download on a day with new NAVs | about 26 MB (latest NAVs, scheme master, 5 past-NAV files, expense ratios, about 50 small requests for risk level and benchmark) |
 | Download on an hourly check with nothing new | about 1 KB |
 
 ## If something goes wrong
@@ -98,6 +107,8 @@ Replace `USERNAME` with the cPanel user name (shown in cPanel on the right, unde
 | `Data looks wrong, funds.json not changed` | AMFI's file looked broken (for example half the funds missing). Usually fixed by AMFI within hours. |
 | `Could not read AMFI's fund performance data` or `expense ratio file` | That part of AMFI's site changed or was down. Returns still update; risk level, benchmark, fund size or expense ratio keep their last values. If it lasts more than a few days, AMFI has changed its site and the script needs updating. |
 | `AMFI category not recognised` | SEBI or AMFI added or renamed a category. Those funds show under "Other" until a rule is added to `CATEGORY_RULES` at the top of the script. |
+| `Could not read AMFI's scheme master` | That download failed. The page still updates, but funds that AMFI's NAV file lists without a plan or option (about 30, mostly Motilal Oswal, HSBC, Navi and UTI) are left out until the next run that gets it. |
+| `On AMFI's Fund Performance list with a regular plan but not in ours: N (...)` | Logged on every run; it's only e-mailed as a problem when N is more than 5. Two are expected (Dec 2026): LIC MF Unit Linked Insurance (no growth option) and UTI Master Equity Plan Unit Scheme (close-ended in AMFI's NAV file). A longer list means AMFI or a fund house changed how plans or options are written, and `is_regular_growth` in the script needs a look. |
 | `Another update is still running` | Two runs overlapped. Harmless if it happens once. |
 
 ## On this computer (for previewing the site)
@@ -109,6 +120,7 @@ that folder as `fund-data/`, so the Fund Returns page works in the local preview
 ## Data sources (all AMFI, free and public)
 
 - Latest NAVs: https://portal.amfiindia.com/spages/NAVAll.txt
+- Plan and option names (scheme master): https://portal.amfiindia.com/DownloadSchemeData_Po.aspx?mf=0
 - Past NAVs: https://portal.amfiindia.com/DownloadNAVHistoryReport_Po.aspx
 - Risk level, benchmark, fund size, AMFI's published returns: the data behind
   https://www.amfiindia.com/otherdata/fund-performance
