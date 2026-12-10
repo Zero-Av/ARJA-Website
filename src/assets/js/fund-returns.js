@@ -366,28 +366,14 @@ function start(root) {
     const name = peerName();
     const sorted = [...all].sort(comparator(state.sort, state.dir));
 
-    // Place in the whole category (or sector) for the sorted column (equal values share a place).
-    /** @type {Map<string, number>} */ const place = new Map();
-    if (state.sort !== "name") {
-      let last = /** @type {number|null} */ (null);
-      let rank = 0;
-      sorted.forEach((f, i) => {
-        const v = /** @type {number|null} */ (valueOf(f, state.sort));
-        if (v == null) return;
-        if (v !== last) rank = i + 1;
-        last = v;
-        place.set(f.code, rank);
-      });
-    }
-
     const match = matcher();
     const shown = sorted.filter((f) => (!state.amc || f.amc === Number(state.amc)) && (!match || match(f)));
     const isChart = state.view === "chart";
     ui.wrap.hidden = isChart;
     ui.chart.hidden = !isChart;
     ui.view.querySelectorAll("[data-view]").forEach((b) => b.setAttribute("aria-pressed", String(/** @type {HTMLElement} */ (b).dataset.view === state.view)));
-    if (isChart) renderChart(shown, place);
-    else renderTable(shown, place);
+    if (isChart) renderChart(shown);
+    else renderTable(shown);
 
     const sortLabel =
       state.sort === "name" ? "fund name" : state.sort === "ter" ? "expense ratio" : state.sort === "aum" ? "fund size" : `${SORT_LABELS[Number(state.sort.slice(1))]} return`;
@@ -456,9 +442,9 @@ ${meta ? `<span class="fr-fund__meta">${meta}</span>` : ""}`;
    * Chart view: one row per fund with its figure for the chosen measure as a bar from zero, in the
    * same order as the table would be, and a line at the category average. Nothing ticked: every bar
    * in the first chart colour. Funds ticked: those keep their compare colours, the rest turn grey.
-   * @param {Fund[]} shown @param {Map<string, number>} place
+   * @param {Fund[]} shown
    */
-  function renderChart(shown, place) {
+  function renderChart(shown) {
     const key = state.sort;
     ui.metric.querySelectorAll("[data-metric]").forEach((node) => {
       const b = /** @type {HTMLElement} */ (node);
@@ -486,7 +472,6 @@ ${meta ? `<span class="fr-fund__meta">${meta}</span>` : ""}`;
         const color = picked ? colorOf(f.code) : anyPicked ? "frc-crest" : "frc-c1";
         const [from, to] = v < 0 ? [pos(v), zero] : [zero, pos(v)];
         return `<li class="fr-rank__row${picked ? " is-picked" : ""}">${pickBox(f, picked)}
-<span class="fr-place">${place.get(f.code) ?? ""}</span>
 <span class="fr-rank__fund">${fundLabel(f, false)}</span>
 <span class="fr-rank__track" aria-hidden="true"><span class="fr-rank__zero" style="--x:${zero}%"></span><span class="fr-rank__bar ${color}${v < 0 ? " is-neg" : ""}" style="--x:${from}%;--w:${(Number(to) - Number(from)).toFixed(2)}%"></span>${avg == null ? "" : `<span class="fr-rank__avg" style="--x:${pos(avg)}%"></span>`}</span>
 <span class="fr-rank__value">${metricText(key, v)}</span></li>`;
@@ -500,7 +485,7 @@ ${meta ? `<span class="fr-fund__meta">${meta}</span>` : ""}`;
   }
 
   /** Table view rows, the category average row and the sort marks on the headings. */
-  function renderTable(/** @type {Fund[]} */ shown, /** @type {Map<string, number>} */ place) {
+  function renderTable(/** @type {Fund[]} */ shown) {
     ui.rows.innerHTML = shown
       .map((f) => {
         const picked = state.picked.includes(f.code);
@@ -510,7 +495,6 @@ ${meta ? `<span class="fr-fund__meta">${meta}</span>` : ""}`;
         return `<tr${picked ? ' class="is-picked"' : ""}>
 <th scope="row" class="fr-col-fund"><div class="fr-fund">
 ${pickBox(f, picked)}
-<span class="fr-place">${place.get(f.code) ?? ""}</span>
 ${fundLabel(f, picked)}</div></th>
 <td class="fr-num">${navFormat.format(f.nav)}${f.date !== data.navDate ? `<span class="fr-fund__meta">${shortDate(f.date)}</span>` : ""}</td>${cells}
 <td class="fr-num${state.sort === "ter" ? " is-sorted" : ""}">${f.ter == null ? NA : `${f.ter.toFixed(2)}%`}</td>

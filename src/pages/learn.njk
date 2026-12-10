@@ -21,7 +21,6 @@ pageCss: learn
     </nav>
 
     <div class="learn__articles">
-      <p class="notice"><span class="placeholder">[PLACEHOLDER: starter articles written for your review. Edit them in src/_data/articles.json.]</span></p>
       {%- for a in articles %}
       <article class="learn-article" id="{{ a.slug }}" aria-labelledby="{{ a.slug }}-title">
         <p class="article-card__meta">{{ a.minutes }} min read</p>
