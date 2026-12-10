@@ -89,7 +89,13 @@
   border-radius: 2px;
   background: currentColor;
 }
-.nav__chevron { width: 14px; height: 14px; transition: transform var(--dur-ui) var(--ease-out); }
+/* Smaller laptop windows (1100-1279px): a little less space around each link, so the menu fits
+   beside the logo and Sign in (it needs about 20px more since "Compare funds" joined it). */
+@media (max-width: 79.99rem) {
+  .nav__link { padding-inline: 0.55rem; }
+  .nav__link[aria-current="page"]::after { left: 0.55rem; right: 0.55rem; }
+}
+.nav__chevron { flex: none; width: 14px; height: 14px; transition: transform var(--dur-ui) var(--ease-out); }
 .nav__more[aria-expanded="true"] .nav__chevron { transform: rotate(180deg); }
 
 .nav__dropdown { position: relative; }

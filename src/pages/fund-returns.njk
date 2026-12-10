@@ -3,7 +3,7 @@ layout: layouts/inner-page.njk
 permalink: fund-returns.html
 title: Compare mutual fund returns
 heading: Compare mutual fund returns
-crumb: Fund returns
+crumb: Compare funds
 description: "Returns of every mutual fund in India, category by category: 1 month, 6 months, 1, 3 and 5 years, with expense ratio, risk level and fund size. Updated daily from AMFI data."
 intro: "Every fund side by side with its category, updated daily from AMFI data."
 pageCss: fund-returns
@@ -15,18 +15,19 @@ pageJs: fund-returns
     preview serves fund-data-job/output/. -#}
 <section class="section section--tight fr-section" aria-label="Fund returns by category" data-fund-returns data-src="fund-data/funds.json">
   <div class="container">
+    {#- Type of fund (Equity, Sectoral and thematic, Hybrid...), then its categories, or for sectoral
+        and thematic funds their sector or theme. Both are drawn by fund-returns.js from the data. -#}
+    <div class="fr-types" role="group" aria-label="Type of fund" data-fr-types hidden></div>
+    <div class="fr-subnav" data-fr-subnav hidden></div>
+
     <div class="fr-toolbar">
-      <div class="fr-field fr-field--category">
-        <label class="fr-field__label" for="fr-category">Category</label>
-        <select class="select" id="fr-category" disabled><option>Loading…</option></select>
-      </div>
       <div class="fr-field">
         <label class="fr-field__label" for="fr-amc">Fund house</label>
         <select class="select" id="fr-amc" disabled><option value="">All fund houses</option></select>
       </div>
       <div class="fr-field">
-        <label class="fr-field__label" for="fr-search">Search in this category</label>
-        <input class="input" id="fr-search" type="search" placeholder="Fund name" autocomplete="off" spellcheck="false" disabled>
+        <label class="fr-field__label" for="fr-search">Find a fund</label>
+        <input class="input" id="fr-search" type="search" placeholder="Fund name or fund house" autocomplete="off" spellcheck="false" disabled>
       </div>
       <p class="fr-asof" data-fr-asof></p>
     </div>
@@ -82,7 +83,8 @@ pageJs: fund-returns
     <div class="fr-other" data-fr-other hidden></div>
 
     <div class="fr-notes">
-      <p><strong>How to read this table.</strong> Each row is the regular plan, growth option of a fund. 1M and 6M returns are absolute; 1Y, 3Y and 5Y returns are compounded yearly (CAGR). Click a column heading to sort by it; the number before each fund is its place in the whole category. Choose Chart to see the same funds as bars, with a line at the category average. Tick up to 4 funds to compare them side by side.</p>
+      <p><strong>How to read this table.</strong> Choose a type of fund, then a category. Each row is the regular plan, growth option of a fund. 1M and 6M returns are absolute; 1Y, 3Y and 5Y returns are compounded yearly (CAGR). Click a column heading to sort by it; the number before each fund is its place in the whole category (or sector). Choose Chart to see the same funds as bars, with a line at the average. Tick up to 4 funds to compare them side by side.</p>
+      <p><strong>Sectoral and thematic funds.</strong> SEBI puts all of these in one category, although they invest in very different things. So that you can compare like with like, we group them by sector or theme, using each fund's benchmark index and name. This grouping is ours, not SEBI's or AMFI's; a fund's scheme documents say exactly what it invests in.</p>
       <p><strong>Where the figures come from.</strong> NAVs, expense ratios, risk levels, benchmarks and fund sizes are published by AMFI. We work out the 1 and 6-month returns from AMFI's NAVs; the 1, 3 and 5-year returns match the figures AMFI publishes. Fund categories follow SEBI's scheme categories.</p>
       <p>Past performance may or may not be sustained in future and is no guarantee of future returns. This table is for information only, not a recommendation to buy or sell any scheme. {{ site.riskLine }} <span class="placeholder">[PLACEHOLDER: compliance review of this page before launch]</span></p>
     </div>

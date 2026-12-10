@@ -1,18 +1,37 @@
 // @ts-check
 // Fund Returns page. Reads fund-data/funds.json, which fund-data-job/update_fund_data.py rewrites
-// on the hosting each day after AMFI publishes NAVs, and shows one SEBI category at a time: a
-// sortable table (or the same funds as ranked bars) with the category average, and a side-by-side
-// view of up to 4 funds with a chart of their returns.
+// on the hosting each day after AMFI publishes NAVs, and shows one SEBI category at a time (or, for
+// sectoral and thematic funds, one sector): a sortable table (or the same funds as ranked bars) with
+// their average, and a side-by-side view of up to 4 funds with a chart of their returns.
 import { renderReturnsChart } from "./fund-charts.js";
+import { SECTORS, sectorOf, sectorName } from "./fund-sectors.js";
 
 /**
  * @typedef {{ code: string, name: string, amc: number, cat: number, nav: number, date: string,
  *   ret: (number|null)[], ter: number|null, risk: string|null, benchmark: string|null,
- *   aum: number|null, was?: string, dup?: boolean }} Fund
+ *   aum: number|null, was?: string, dup?: boolean, sector?: string }} Fund
  * @typedef {{ id: string, group: string, name: string, count: number }} Category
  * @typedef {{ navDate: string, updatedAt: string, categories: Category[], amcs: string[],
  *   funds: Fund[] }} FundData
+ * @typedef {{ id: string, label: string, cats: number[] }} Tab
  */
+
+// The type buttons above the table, in this order. Each takes the SEBI categories it matches;
+// a category none of them takes (a new one from SEBI) goes under an "Other" button.
+const SECTORAL = "sectoral-and-thematic-fund";
+const TYPES = [
+  { id: "equity", label: "Equity", has: (/** @type {Category} */ c) => c.group === "Equity" && c.id !== SECTORAL },
+  { id: "sectoral", label: "Sectoral and thematic", has: (/** @type {Category} */ c) => c.id === SECTORAL },
+  { id: "hybrid", label: "Hybrid", has: (/** @type {Category} */ c) => c.group === "Hybrid" },
+  { id: "debt", label: "Debt", has: (/** @type {Category} */ c) => c.group === "Debt" },
+  { id: "index", label: "Index funds", has: (/** @type {Category} */ c) => c.id.startsWith("index-fund") },
+  { id: "fof", label: "Fund of funds", has: (/** @type {Category} */ c) => c.id.startsWith("fund-of-funds") },
+  { id: "solution", label: "Solution oriented", has: (/** @type {Category} */ c) => c.group === "Solution oriented" },
+  { id: "lifecycle", label: "Life cycle", has: (/** @type {Category} */ c) => c.group === "Life cycle" },
+];
+
+/** "Large Cap Fund" -> "Large Cap" on the category buttons (they sit under a type heading). */
+const shortCategory = (/** @type {string} */ name) => name.replace(/\s+Funds?$/, "");
 
 const MAX_PICK = 4;
 const STALE_AFTER_DAYS = 4; // weekends and holidays bring no new NAVs; a longer gap means the job stopped
@@ -82,7 +101,8 @@ if (root) start(root);
 function start(root) {
   const $ = (/** @type {string} */ sel) => /** @type {HTMLElement} */ (document.querySelector(sel));
   const ui = {
-    category: /** @type {HTMLSelectElement} */ ($("#fr-category")),
+    types: $("[data-fr-types]"),
+    subnav: $("[data-fr-subnav]"),
     amc: /** @type {HTMLSelectElement} */ ($("#fr-amc")),
     search: /** @type {HTMLInputElement} */ ($("#fr-search")),
     asof: $("[data-fr-asof]"),
@@ -109,8 +129,13 @@ function start(root) {
 
   /** @type {FundData} */ let data;
   /** @type {Fund[][]} */ let byCategory = [];
+  /** @type {Tab[]} */ let tabs = [];
+  let sectoralCat = -1; // index of the sectoral/thematic category in data.categories
+  /** @type {Map<string, number>} */ const lastCat = new Map(); // each type button reopens the category last seen in it
+  let lastSector = "";
   const state = {
     cat: 0,
+    sector: "", // sectoral/thematic only: a SECTORS id, or "" for all of them
     amc: "",
     query: "",
     sort: "r2",
@@ -140,25 +165,42 @@ function start(root) {
   function setUp() {
     byCategory = data.categories.map(() => []);
     data.funds.forEach((f) => byCategory[f.cat]?.push(f));
+    sectoralCat = data.categories.findIndex((c) => c.id === SECTORAL);
+    byCategory[sectoralCat]?.forEach((f) => (f.sector = sectorOf(f.name, f.benchmark, data.amcs[f.amc])));
 
-    let html = "";
-    let group = "";
-    data.categories.forEach((c, i) => {
-      if (c.group !== group) {
-        html += `${group ? "</optgroup>" : ""}<optgroup label="${esc(c.group)}">`;
-        group = c.group;
-      }
-      html += `<option value="${i}">${esc(c.name)} (${c.count})</option>`;
-    });
-    ui.category.innerHTML = `${html}</optgroup>`;
-    [ui.category, ui.amc, ui.search].forEach((el) => (el.disabled = false));
+    const indexes = data.categories.map((_, i) => i);
+    tabs = TYPES.map(({ id, label, has }) => ({ id, label, cats: indexes.filter((i) => has(data.categories[i])) })).filter((t) => t.cats.length);
+    const taken = new Set(tabs.flatMap((t) => t.cats));
+    const rest = indexes.filter((i) => !taken.has(i));
+    if (rest.length) tabs.push({ id: "other", label: "Other", cats: rest });
+    ui.types.innerHTML = tabs
+      .map((t) => {
+        const n = t.cats.reduce((sum, i) => sum + byCategory[i].length, 0);
+        return `<button class="fr-type" type="button" data-tab="${t.id}" aria-pressed="false">${esc(t.label)}<span class="fr-type__n"><span class="sr-only">, </span>${n}<span class="sr-only"> fund${n === 1 ? "" : "s"}</span></span></button>`;
+      })
+      .join("");
+    ui.types.hidden = false;
+    [ui.amc, ui.search].forEach((el) => (el.disabled = false));
 
     const age = (Date.now() - new Date(`${data.navDate}T00:00:00`).getTime()) / 864e5;
     ui.asof.innerHTML =
       `NAV as on <strong>${shortDate(data.navDate)}</strong><span class="fr-asof__src">Source: AMFI</span>` +
       (age > STALE_AFTER_DAYS + 1 ? '<span class="fr-asof__late">The daily update looks delayed.</span>' : "");
 
-    ui.category.addEventListener("change", () => selectCategory(Number(ui.category.value), true));
+    ui.types.addEventListener("click", (e) => {
+      const button = /** @type {HTMLElement} */ (e.target).closest("[data-tab]");
+      if (!(button instanceof HTMLElement)) return;
+      const tab = tabs.find((t) => t.id === button.dataset.tab);
+      if (!tab || tab.cats.includes(state.cat)) return;
+      const cat = lastCat.get(tab.id) ?? tab.cats[0];
+      selectCategory(cat, cat === sectoralCat ? lastSector : "", true);
+    });
+    ui.subnav.addEventListener("click", (e) => {
+      const button = /** @type {HTMLElement} */ (e.target).closest("[data-cat], [data-sector]");
+      if (!(button instanceof HTMLElement)) return;
+      if (button.dataset.sector != null) selectCategory(state.cat, button.dataset.sector, true);
+      else selectCategory(Number(button.dataset.cat), "", true);
+    });
     ui.amc.addEventListener("change", () => {
       state.amc = ui.amc.value;
       render();
@@ -202,7 +244,7 @@ function start(root) {
     });
     ui.other.addEventListener("click", (e) => {
       const button = /** @type {HTMLElement} */ (e.target).closest("[data-cat]");
-      if (button instanceof HTMLElement) selectCategory(Number(button.dataset.cat), true);
+      if (button instanceof HTMLElement) selectCategory(Number(button.dataset.cat), button.dataset.sector ?? "", true);
     });
     ui.open.addEventListener("click", openCompare);
     ui.clear.addEventListener("click", () => {
@@ -224,24 +266,36 @@ function start(root) {
     window.addEventListener("hashchange", fromHash);
 
     ui.view.hidden = false;
-    if (!fromHash()) selectCategory(Math.max(0, data.categories.findIndex((c) => c.id === DEFAULT_CATEGORY)), false);
+    if (!fromHash()) selectCategory(Math.max(0, data.categories.findIndex((c) => c.id === DEFAULT_CATEGORY)), "", false);
   }
 
-  /** Open the category named in the address (fund-returns.html#mid-cap-fund). */
+  /** Open the category named in the address (fund-returns.html#mid-cap-fund), and for sectoral and
+      thematic funds the sector after a slash (#sectoral-and-thematic-fund/banking). */
   function fromHash() {
-    const i = data.categories.findIndex((c) => c.id === location.hash.slice(1));
+    const [id, sector = ""] = decodeURIComponent(location.hash.slice(1)).split("/");
+    const i = data.categories.findIndex((c) => c.id === id);
     if (i < 0) return false;
-    selectCategory(i, false);
+    selectCategory(i, sector, false);
     return true;
   }
 
-  function selectCategory(/** @type {number} */ i, /** @type {boolean} */ updateHash) {
+  /** The funds the table compares: the category, or the chosen sector of the sectoral category. */
+  const peers = () => (state.sector ? byCategory[state.cat].filter((f) => f.sector === state.sector) : byCategory[state.cat]);
+  const peerName = () => (state.sector ? sectorName(state.sector) : data.categories[state.cat].name);
+  const averageName = () => (state.sector ? "Sector average" : "Category average");
+
+  function selectCategory(/** @type {number} */ i, /** @type {string} */ sector, /** @type {boolean} */ updateHash) {
     state.cat = i;
-    ui.category.value = String(i);
-    if (updateHash) history.replaceState(null, "", `#${data.categories[i].id}`);
-    // Fund houses with funds in this category, keeping the chosen one if it has any.
+    state.sector = i === sectoralCat && sectorName(sector) ? sector : "";
+    const tab = tabs.find((t) => t.cats.includes(i)) ?? tabs[0];
+    lastCat.set(tab.id, i);
+    if (i === sectoralCat) lastSector = state.sector;
+    if (updateHash) history.replaceState(null, "", `#${data.categories[i].id}${state.sector ? `/${state.sector}` : ""}`);
+    renderTypes(tab);
+
+    // Fund houses with funds in this category (or sector), keeping the chosen one if it has any.
     const counts = new Map();
-    byCategory[i].forEach((f) => counts.set(f.amc, (counts.get(f.amc) ?? 0) + 1));
+    peers().forEach((f) => counts.set(f.amc, (counts.get(f.amc) ?? 0) + 1));
     const amcs = [...counts.keys()].sort((a, b) => data.amcs[a].localeCompare(data.amcs[b]));
     if (!counts.has(Number(state.amc))) state.amc = "";
     ui.amc.innerHTML =
@@ -249,6 +303,52 @@ function start(root) {
       amcs.map((a) => `<option value="${a}">${esc(data.amcs[a])} (${counts.get(a)})</option>`).join("");
     ui.amc.value = state.amc;
     render();
+  }
+
+  /**
+   * The pressed type button, and under it the buttons for its categories (none when it has only
+   * one), or for sectoral and thematic funds one row of sectors and one of themes.
+   * @param {Tab} tab
+   */
+  function renderTypes(tab) {
+    // Phones: the rows of buttons scroll sideways, so bring the pressed one to the middle of its row.
+    const centre = (/** @type {HTMLElement} */ row, /** @type {HTMLElement | null} */ b) => {
+      if (!b || row.scrollWidth <= row.clientWidth) return;
+      const at = b.getBoundingClientRect().left - row.getBoundingClientRect().left;
+      row.scrollLeft = Math.max(0, row.scrollLeft + at - (row.clientWidth - b.offsetWidth) / 2);
+    };
+    ui.types.querySelectorAll("[data-tab]").forEach((node) => {
+      const b = /** @type {HTMLElement} */ (node);
+      b.setAttribute("aria-pressed", String(b.dataset.tab === tab.id));
+    });
+    centre(ui.types, ui.types.querySelector('[aria-pressed="true"]'));
+
+    const option = (/** @type {string} */ attr, /** @type {string} */ label, /** @type {number} */ n, /** @type {boolean} */ on) =>
+      `<button class="fr-opt" type="button" ${attr} aria-pressed="${on}">${esc(label)}<span class="fr-opt__n"><span class="sr-only">, </span>${n}<span class="sr-only"> fund${n === 1 ? "" : "s"}</span></span></button>`;
+    const row = (/** @type {string} */ id, /** @type {string} */ label, /** @type {string} */ buttons) =>
+      `<div class="fr-subnav__row"><span class="fr-subnav__label" id="${id}">${label}</span><div class="fr-subnav__opts" role="group" aria-labelledby="${id}">${buttons}</div></div>`;
+
+    let html = "";
+    if (state.cat === sectoralCat) {
+      const counts = new Map();
+      byCategory[sectoralCat].forEach((f) => counts.set(f.sector, (counts.get(f.sector) ?? 0) + 1));
+      const kind = (/** @type {string} */ k) =>
+        SECTORS.filter((s) => s.kind === k && counts.get(s.id))
+          .map((s) => option(`data-sector="${s.id}"`, s.name, counts.get(s.id), state.sector === s.id))
+          .join("");
+      html =
+        row("fr-sub-sector", "Sector", option('data-sector=""', "All", byCategory[sectoralCat].length, !state.sector) + kind("sector")) +
+        row("fr-sub-theme", "Theme", kind("theme"));
+    } else if (tab.cats.length > 1) {
+      html = row(
+        "fr-sub-cat",
+        "Category",
+        tab.cats.map((i) => option(`data-cat="${i}"`, shortCategory(data.categories[i].name), byCategory[i].length, i === state.cat)).join(""),
+      );
+    }
+    ui.subnav.innerHTML = html;
+    ui.subnav.hidden = !html;
+    ui.subnav.querySelectorAll(".fr-subnav__opts").forEach((row) => centre(/** @type {HTMLElement} */ (row), row.querySelector('[aria-pressed="true"]')));
   }
 
   /** Every word typed must appear in the fund's name, former name or fund house. */
@@ -262,10 +362,11 @@ function start(root) {
   }
 
   function render() {
-    const category = data.categories[state.cat];
-    const sorted = [...byCategory[state.cat]].sort(comparator(state.sort, state.dir));
+    const all = peers();
+    const name = peerName();
+    const sorted = [...all].sort(comparator(state.sort, state.dir));
 
-    // Place in the whole category for the sorted column (equal values share a place).
+    // Place in the whole category (or sector) for the sorted column (equal values share a place).
     /** @type {Map<string, number>} */ const place = new Map();
     if (state.sort !== "name") {
       let last = /** @type {number|null} */ (null);
@@ -288,31 +389,41 @@ function start(root) {
     if (isChart) renderChart(shown, place);
     else renderTable(shown, place);
 
-    const all = byCategory[state.cat];
     const sortLabel =
       state.sort === "name" ? "fund name" : state.sort === "ter" ? "expense ratio" : state.sort === "aum" ? "fund size" : `${SORT_LABELS[Number(state.sort.slice(1))]} return`;
     const order = state.sort === "name" ? (state.dir > 0 ? "A to Z" : "Z to A") : state.dir > 0 ? "lowest first" : "highest first";
-    ui.caption.textContent = `${category.name}: ${shown.length} of ${all.length} funds, sorted by ${sortLabel}, ${order}`;
-    ui.rank.setAttribute("aria-label", `${category.name}, ${sortLabel}, ${order}`);
+    const funds = (/** @type {number} */ n) => `${n} fund${n === 1 ? "" : "s"}`;
+    ui.caption.textContent = `${name}: ${shown.length} of ${funds(all.length)}, sorted by ${sortLabel}, ${order}`;
+    ui.rank.setAttribute("aria-label", `${name}, ${sortLabel}, ${order}`);
     ui.status.classList.remove("is-error");
     ui.status.textContent =
       shown.length === all.length
-        ? `${category.name}: ${all.length} funds, sorted by ${sortLabel}, ${order}.`
+        ? `${name}: ${funds(all.length)}, sorted by ${sortLabel}, ${order}.`
         : shown.length
-          ? `${category.name}: showing ${shown.length} of ${all.length} funds, sorted by ${sortLabel}, ${order}.`
-          : `${category.name}: no funds match. Try another fund house or search.`;
+          ? `${name}: showing ${shown.length} of ${funds(all.length)}, sorted by ${sortLabel}, ${order}.`
+          : `${name}: no funds match. Try another fund house or search.`;
 
-    // Searching: say where else the words match.
+    // Searching: say where else the words match (other sectors first when a sector is chosen).
     if (match) {
-      const counts = new Map();
+      /** @type {Map<string, { cat: number, sector: string, n: number }>} */ const counts = new Map();
       data.funds.forEach((f) => {
-        if (f.cat !== state.cat && match(f)) counts.set(f.cat, (counts.get(f.cat) ?? 0) + 1);
+        if (!match(f) || (f.cat === state.cat && (!state.sector || f.sector === state.sector))) return;
+        const sector = f.cat === state.cat ? f.sector ?? "" : "";
+        const key = `${f.cat}/${sector}`;
+        const hit = counts.get(key) ?? { cat: f.cat, sector, n: 0 };
+        hit.n += 1;
+        counts.set(key, hit);
       });
       ui.other.hidden = counts.size === 0;
       ui.other.innerHTML = counts.size
-        ? `<span>Also found in:</span>${[...counts]
-            .slice(0, 10)
-            .map(([c, n]) => `<button class="fr-chip" type="button" data-cat="${c}">${esc(data.categories[c].name)} (${n})</button>`)
+        ? `<span>Also found in:</span>${[...counts.values()]
+            // Other sectors first, in the order of the sector buttons, then other categories in SEBI's order.
+            .sort((a, b) => (a.sector ? SECTORS.findIndex((s) => s.id === a.sector) : 100 + a.cat) - (b.sector ? SECTORS.findIndex((s) => s.id === b.sector) : 100 + b.cat))
+            .slice(0, 12)
+            .map(
+              ({ cat, sector, n }) =>
+                `<button class="fr-chip" type="button" data-cat="${cat}" data-sector="${sector}">${esc(sector ? sectorName(sector) : data.categories[cat].name)} (${n})</button>`,
+            )
             .join("")}`
         : "";
     } else {
@@ -327,7 +438,9 @@ function start(root) {
   function fundLabel(/** @type {Fund} */ f, /** @type {boolean} */ picked) {
     const amc = data.amcs[f.amc];
     const named = f.name.toLowerCase().startsWith(amc.split(" ")[0].toLowerCase());
-    const meta = [named ? "" : esc(amc), f.was ? `formerly ${esc(f.was)}` : ""].filter(Boolean).join(" · ");
+    // All sectoral and thematic funds at once: each one's sector or theme under its name.
+    const sector = f.sector && state.cat === sectoralCat && !state.sector ? esc(sectorName(f.sector)) : "";
+    const meta = [sector, named ? "" : esc(amc), f.was ? `formerly ${esc(f.was)}` : ""].filter(Boolean).join(" · ");
     const swatch = picked ? `<i class="fr-swatch ${colorOf(f.code)}" aria-hidden="true"></i>` : "";
     return `<span class="fr-fund__name">${swatch}${esc(f.name)}${f.dup ? ` <span class="fr-fund__meta">(scheme code ${f.code})</span>` : ""}</span>
 ${meta ? `<span class="fr-fund__meta">${meta}</span>` : ""}`;
@@ -357,7 +470,7 @@ ${meta ? `<span class="fr-fund__meta">${meta}</span>` : ""}`;
     const withValue = shown.filter((f) => valueOf(f, key) != null);
     const values = withValue.map((f) => /** @type {number} */ (valueOf(f, key)));
     // Average fund size isn't shown (a few very large funds skew it); the table leaves it out too.
-    const avg = key === "aum" ? null : average(byCategory[state.cat].map((f) => /** @type {number|null} */ (valueOf(f, key))));
+    const avg = key === "aum" ? null : average(peers().map((f) => /** @type {number|null} */ (valueOf(f, key))));
     const lo = Math.min(0, ...values, avg ?? 0);
     const hi = Math.max(0, ...values, avg ?? 0);
     const pos = (/** @type {number} */ v) => (((v - lo) / (hi - lo || 1)) * 100).toFixed(2);
@@ -365,7 +478,7 @@ ${meta ? `<span class="fr-fund__meta">${meta}</span>` : ""}`;
     const anyPicked = state.picked.length > 0;
 
     ui.chartKey.innerHTML =
-      avg == null ? "" : `<span class="fr-chart__avgkey" aria-hidden="true"></span>Category average <strong>${metricText(key, avg)}</strong>`;
+      avg == null ? "" : `<span class="fr-chart__avgkey" aria-hidden="true"></span>${averageName()} <strong>${metricText(key, avg)}</strong>`;
     ui.rank.innerHTML = withValue
       .map((f) => {
         const v = /** @type {number} */ (valueOf(f, key));
@@ -406,10 +519,10 @@ ${fundLabel(f, picked)}</div></th>
       })
       .join("");
 
-    // Category average (all funds in the category, whatever the filters).
-    const all = byCategory[state.cat];
+    // Average of the whole category or sector, whatever the fund house and search filters.
+    const all = peers();
     const avgTer = average(all.map((f) => f.ter));
-    ui.avg.innerHTML = `<tr><th scope="row" class="fr-col-fund"><div class="fr-fund"><span class="fr-fund__name">Category average <span class="fr-fund__count">(${all.length} funds)</span></span></div></th>
+    ui.avg.innerHTML = `<tr><th scope="row" class="fr-col-fund"><div class="fr-fund"><span class="fr-fund__name">${averageName()} <span class="fr-fund__count">(${all.length} fund${all.length === 1 ? "" : "s"})</span></span></div></th>
 <td class="fr-num"></td>${PERIODS.map((_, i) => `<td class="fr-num">${pct(average(all.map((f) => f.ret[i])))}</td>`).join("")}
 <td class="fr-num">${avgTer == null ? NA : `${avgTer.toFixed(2)}%`}</td><td class="fr-num"></td><td></td></tr>`;
 
@@ -450,8 +563,15 @@ ${fundLabel(f, picked)}</div></th>
 
   function renderCompare() {
     const funds = state.picked.map((code) => /** @type {Fund} */ (data.funds.find((f) => f.code === code))).filter(Boolean);
-    const sameCategory = funds.every((f) => f.cat === funds[0].cat);
-    const categoryFunds = byCategory[funds[0].cat];
+    // An average column when every fund is in the same category, or for sectoral and thematic
+    // funds the same sector (an average of banks and pharma companies would compare nothing).
+    const group = (/** @type {Fund} */ f) => `${f.cat}/${f.sector ?? ""}`;
+    const sameCategory = funds.every((f) => group(f) === group(funds[0]));
+    const bySector = funds[0].sector != null;
+    const categoryFunds = byCategory[funds[0].cat].filter((f) => f.sector === funds[0].sector);
+    const avgName = bySector ? "Sector average" : "Category average";
+    const categoryText = (/** @type {Fund} */ f) =>
+      `${esc(data.categories[f.cat].name)}${f.sector ? `<span class="fr-fund__meta">${esc(sectorName(f.sector))}</span>` : ""}`;
 
     /** Mark the best value in a row ("Highest" return, "Lowest" cost) when at least two funds have one. */
     const best = (/** @type {(number|null)[]} */ values, /** @type {number} */ dir) => {
@@ -477,7 +597,7 @@ ${fundLabel(f, picked)}</div></th>
     // Chart series: the funds in the order of the table's columns, then the category average
     // (only when every fund is in the same category, as for the table's average column).
     const series = funds.map((f) => ({ name: f.name, color: colorOf(f.code), values: f.ret }));
-    if (sameCategory) series.push({ name: "Category average", color: "frc-cavg", values: avgReturns });
+    if (sameCategory) series.push({ name: avgName, color: "frc-cavg", values: avgReturns });
     const legend = series
       .map((s) => `<li><i class="frc-key ${s.color}" aria-hidden="true"></i>${esc(s.name)}</li>`)
       .join("");
@@ -496,10 +616,10 @@ ${fundLabel(f, picked)}</div></th>
         (f) => `<th scope="col"><span class="fr-compare__name"><i class="fr-swatch ${colorOf(f.code)}" aria-hidden="true"></i>${esc(f.name)}</span>
 <button class="fr-compare__remove" type="button" data-unpick="${f.code}">Remove<span class="sr-only"> ${esc(f.name)}</span></button></th>`,
       )
-      .join("")}${sameCategory ? '<th scope="col" class="fr-compare__avg">Category average</th>' : ""}</tr></thead>
+      .join("")}${sameCategory ? `<th scope="col" class="fr-compare__avg">${avgName}</th>` : ""}</tr></thead>
 <tbody>
 ${row("Fund house", funds.map((f) => esc(data.amcs[f.amc])))}
-${row("Category", funds.map((f) => esc(data.categories[f.cat].name)), esc(data.categories[funds[0].cat].name))}
+${row("Category", funds.map(categoryText), categoryText(funds[0]))}
 ${row("NAV (₹)", funds.map((f) => `${navFormat.format(f.nav)} <span class="fr-fund__meta">${shortDate(f.date)}</span>`))}
 ${returnRows}
 ${row("Expense ratio", ters.map((v) => mark(v == null ? NA : `${v.toFixed(2)}%`, v != null && v === cheapest, "Lowest")), avgTer == null ? NA : `${avgTer.toFixed(2)}%`)}

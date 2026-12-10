@@ -26,10 +26,90 @@
 .fr-swatch, .frc-key { display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 3px; background: var(--c); }
 .fr-swatch { margin-right: 0.4rem; vertical-align: 0; }
 
+/* ---- Type of fund, then category or sector ------------------------------ */
+/* A row of type buttons underlined like tabs (the main choice), then smaller pill buttons for the
+   categories of that type (or the sectors and themes of sectoral funds). On phones both rows scroll
+   sideways instead of wrapping, so the table stays near the top. */
+/* position: relative on both scrolling rows keeps the screen-reader-only text in the buttons
+   (absolutely positioned) inside the row; without it the whole page scrolls sideways on phones. */
+.fr-types {
+  position: relative;
+  display: flex;
+  gap: var(--space-1);
+  margin-bottom: var(--space-3);
+  box-shadow: inset 0 -1px 0 var(--line-strong); /* the line under the row; the pressed button's bar covers it */
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.fr-types[hidden] { display: none; }
+.fr-types::-webkit-scrollbar { display: none; }
+.fr-type {
+  display: inline-flex;
+  flex: none;
+  align-items: baseline;
+  gap: 0.4rem;
+  min-height: 46px;
+  padding: 0.6rem 0.85rem 0.5rem;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--grey-600);
+  font-family: var(--font-head);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--dur-ui) ease, border-color var(--dur-ui) ease;
+}
+.fr-type__n { font-family: var(--font-body); font-size: 0.75rem; font-weight: 500; color: var(--grey-500); font-variant-numeric: tabular-nums; }
+.fr-type[aria-pressed="true"] { color: var(--green-700); border-bottom-color: var(--green-700); }
+.fr-type:focus-visible { outline: 2px solid var(--green-700); outline-offset: -2px; border-radius: 6px 6px 0 0; }
+@media (hover: hover) and (pointer: fine) {
+  .fr-type[aria-pressed="false"]:hover { color: var(--green-700); border-bottom-color: var(--line-strong); }
+}
+
+.fr-subnav { display: grid; gap: var(--space-2); margin-bottom: var(--space-4); }
+.fr-subnav[hidden] { display: none; }
+.fr-subnav__row { display: grid; grid-template-columns: 4.25rem minmax(0, 1fr); align-items: start; gap: var(--space-3); }
+.fr-subnav__label { padding-top: 0.45rem; font-size: 0.8125rem; font-weight: 600; color: var(--black); }
+.fr-subnav__opts { position: relative; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.fr-opt {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  min-height: 34px;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-pill);
+  background: var(--white);
+  color: var(--black);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--dur-ui) ease, border-color var(--dur-ui) ease, color var(--dur-ui) ease;
+}
+.fr-opt__n { font-size: 0.75rem; color: var(--grey-500); font-variant-numeric: tabular-nums; }
+.fr-opt[aria-pressed="true"] { background: var(--green-700); border-color: var(--green-700); color: var(--white); font-weight: 600; }
+.fr-opt[aria-pressed="true"] .fr-opt__n { color: rgb(255 255 255 / 0.8); }
+.fr-opt:focus-visible { box-shadow: var(--focus); }
+@media (hover: hover) and (pointer: fine) {
+  .fr-opt[aria-pressed="false"]:hover { border-color: var(--green-700); color: var(--green-700); background: var(--green-50); }
+}
+@media (max-width: 47.99rem) {
+  .fr-subnav__row { grid-template-columns: minmax(0, 1fr); gap: 0.3rem; }
+  .fr-subnav__label { padding-top: 0; }
+  .fr-subnav__opts { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; padding: 3px 0; scrollbar-width: none; }
+  .fr-subnav__opts::-webkit-scrollbar { display: none; }
+}
+
 /* ---- Filters ------------------------------------------------------------ */
 .fr-toolbar {
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 18rem) minmax(0, 24rem) minmax(0, 1fr);
   gap: var(--space-3) var(--space-4);
   align-items: end;
   margin-bottom: var(--space-3);
@@ -41,10 +121,9 @@
 .fr-asof strong { color: var(--black); }
 .fr-asof__src, .fr-asof__late { display: block; }
 .fr-asof__late { color: #8C1D18; font-weight: 600; }
-/* Narrower: category on its own row, fund house and search side by side, the date on one line. */
+/* Narrower: fund house and search side by side, the date on one line under them. */
 @media (max-width: 64rem) {
   .fr-toolbar { grid-template-columns: 1fr 1fr; gap: var(--space-3); }
-  .fr-field--category { grid-column: 1 / -1; }
   .fr-asof { grid-column: 1 / -1; justify-self: start; text-align: left; }
   .fr-asof__src { display: inline; }
   .fr-asof__src::before { content: " · "; }

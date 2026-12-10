@@ -4,11 +4,11 @@
     { "label": "Mutual Funds", "href": "mutual-funds.html" },
     { "label": "Calculators", "href": "calculators.html" },
     { "label": "Income Tax", "href": "income-tax.html" },
-    { "label": "Insurance", "href": "insurance.html" },
+    { "label": "Compare funds", "href": "fund-returns.html" },
     { "label": "Learn", "href": "learn.html" }
   ],
   "more": [
-    { "label": "Fund returns", "href": "fund-returns.html" },
+    { "label": "Insurance", "href": "insurance.html" },
     { "label": "Other Products", "href": "other-products.html" },
     { "label": "Downloads", "href": "downloads.html" },
     { "label": "About us", "href": "about.html" },
@@ -19,7 +19,7 @@
   "footer": {
     "explore": [
       { "label": "Mutual Funds", "href": "mutual-funds.html" },
-      { "label": "Compare fund returns", "href": "fund-returns.html" },
+      { "label": "Compare funds", "href": "fund-returns.html" },
       { "label": "Calculators", "href": "calculators.html" },
       { "label": "Income tax calculator", "href": "income-tax.html" },
       { "label": "Insurance", "href": "insurance.html" },
