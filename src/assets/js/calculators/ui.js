@@ -68,14 +68,18 @@ export function bindCalculator(form, def) {
     values[f.key] = v;
     paintRange(f, v);
   }
-  // Radio groups and selects (e.g. tax slab).
+  // Radio groups, selects (e.g. tax slab) and yes/no checkboxes (1 when ticked, 0 when not).
+  const choiceValue = (/** @type {HTMLInputElement | HTMLSelectElement} */ el) =>
+    el instanceof HTMLInputElement && el.type === "checkbox" ? (el.checked ? 1 : 0) : Number(el.value);
   form.querySelectorAll("[data-choice]").forEach((node) => {
     const group = /** @type {HTMLElement} */ (node);
     const key = /** @type {string} */ (group.dataset.choice);
-    const checked = /** @type {HTMLInputElement | HTMLSelectElement | null} */ (group.querySelector("input:checked, select"));
-    if (checked) values[key] = Number(checked.value);
+    const checked = /** @type {HTMLInputElement | HTMLSelectElement | null} */ (
+      group.querySelector("input:checked, select, input[type=checkbox]")
+    );
+    if (checked) values[key] = choiceValue(checked);
     group.addEventListener("change", (e) => {
-      values[key] = Number(/** @type {HTMLInputElement} */ (e.target).value);
+      values[key] = choiceValue(/** @type {HTMLInputElement} */ (e.target));
       update();
     });
   });

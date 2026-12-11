@@ -58,50 +58,106 @@ export const calculators = {
 
   incomeTax: {
     compute: (v) => incomeTax(/** @type {any} */ (v)),
-    outputs: (r) => {
-      const verdict =
-        r.better === "same" ? "Both regimes cost the same" : r.better === "new" ? "The new regime saves you" : "The old regime saves you";
-      const row = (/** @type {any} */ x) => ({
-        deductions: formatINR(x.standardDeduction + x.deductions),
-        taxable: formatINR(x.taxable),
-        tax: formatINR(x.tax),
-        cess: formatINR(x.surcharge + x.cess),
-        total: formatINR(x.total),
-        monthly: formatINR(Math.max(0, x.gross - x.total) / 12),
-        rate: x.gross > 0 ? `${((x.total / x.gross) * 100).toFixed(1)}%` : "0%",
-      });
-      const o = row(r.old);
-      const n = row(r.new);
-      // The slab-wise panel's summary lines, after the slab rows.
+    outputs: (r, v) => {
+      const rules = /** @type {any} */ (v).rules;
+      const caps = rules.caps;
+      const senior = (v.age ?? 0) >= 1;
       const minus = (/** @type {number} */ x) => (x > 0 ? `− ${formatINR(x)}` : formatINR(0));
-      const steps = (/** @type {any} */ x) => ({
+      const roundUp = (/** @type {number} */ x) => formatINR(Math.ceil(x / 100) * 100); // break-even, to the next ₹100
+
+      // Headline: which regime costs less, and by how much.
+      const bothNil = r.new.total === 0 && r.old.total === 0;
+      const verdict = bothNil
+        ? "You pay no tax under either regime"
+        : r.better === "new" ? "The new regime saves you"
+        : r.better === "old" ? "The old regime saves you"
+        : "Both regimes cost the same";
+      const saving = r.better === "same" ? (bothNil ? formatINR(0) : `${formatINR(r.new.total)} a year`) : `${formatINR(r.saving)} a year`;
+      const savingMonthly = r.better === "same" ? "" : `That's ${formatINR(r.saving / 12)} more in hand each month.`;
+
+      // When the old regime catches up, measured in old-regime deductions (the standard deduction aside).
+      const yours = formatINR(r.old.deductions);
+      const breakEvenText = bothNil
+        ? ""
+        : r.better === "new"
+          ? `The old regime would cost less only if your deductions reached ${roundUp(r.breakEven)}. Yours come to ${yours}.`
+          : r.better === "old"
+            ? `The old regime stays cheaper while your deductions are above ${roundUp(r.breakEven)}. Yours come to ${yours}.`
+            : `With deductions of ${yours}, both regimes come out the same.`;
+
+      const regime = (/** @type {any} */ x) => ({
+        gross: formatINR(x.gross),
+        std: minus(x.standardDeduction),
+        ded: minus(x.deductions),
+        taxable: formatINR(x.taxable),
         slabTax: formatINR(x.slabTax),
         rebate: minus(x.rebate),
+        surchargeCess: formatINR(x.surcharge + x.cess),
         surcharge: formatINR(x.surcharge),
         cessOnly: formatINR(x.cess),
+        total: formatINR(x.total),
+        meta: `${formatINR(Math.max(0, x.gross - x.total) / 12)} a month after tax, ${x.gross > 0 ? ((x.total / x.gross) * 100).toFixed(1) : "0"}% of income`,
       });
-      const os = steps(r.old);
-      const ns = steps(r.new);
+      const n = regime(r.new);
+      const o = regime(r.old);
+
+      // Each deduction row: its limit (or that only part of it counts) and the tax it saves.
+      const item = (/** @type {string} */ key) => r.old.items[key];
+      const claimed = (/** @type {string} */ key) => Math.max(0, Number(v[key]) || 0);
+      const saves = (/** @type {string} */ key) => (claimed(key) > 0 ? `Saves ${formatINR(r.saves[key])}` : "");
+      const cap = (/** @type {string} */ key, /** @type {number} */ limit, /** @type {string} */ upTo = `Up to ${formatINR(limit)}`) =>
+        claimed(key) > limit ? `Only ${formatINR(limit)} counts` : upTo;
+
+      const basic = Math.min(claimed("basic"), claimed("salary"));
+      const empNew = basic * rules.employerNps.new;
+      const empOld = basic * (v.govtEmployer ? rules.employerNps.oldGovt : rules.employerNps.old);
+      const empCap = v.govtEmployer || empNew === empOld
+        ? `Up to ${formatINR(empNew)} (14% of basic + DA)`
+        : `Up to ${formatINR(empNew)}, or ${formatINR(empOld)} in the old regime`;
+      const selfCap = senior ? caps.d80SelfSenior : caps.d80Self;
+      const parentsCap = v.parentsSenior ? caps.d80ParentsSenior : caps.d80Parents;
+      const interestCap = senior ? caps.savingsInterestSenior : caps.savingsInterest;
+
       return {
-        verdict,
-        saving: r.better === "same" ? formatINR(0) : `${formatINR(r.saving)} a year`,
-        oldTotal: o.total, newTotal: n.total,
-        oldDeductions: o.deductions, newDeductions: n.deductions,
-        oldTaxable: o.taxable, newTaxable: n.taxable,
-        oldTax: o.tax, newTax: n.tax,
-        oldCess: o.cess, newCess: n.cess,
-        oldMonthly: o.monthly, newMonthly: n.monthly,
-        oldRate: o.rate, newRate: n.rate,
-        oldSlabTax: os.slabTax, newSlabTax: ns.slabTax,
-        oldRebate: os.rebate, newRebate: ns.rebate,
-        oldSurcharge: os.surcharge, newSurcharge: ns.surcharge,
-        oldCessOnly: os.cessOnly, newCessOnly: ns.cessOnly,
+        verdict, saving, savingMonthly, breakEvenText,
+        newGross: n.gross, oldGross: o.gross,
+        newStd: n.std, oldStd: o.std,
+        newDed: n.ded, oldDed: o.ded,
+        newTaxable: n.taxable, oldTaxable: o.taxable,
+        newSlabTax: n.slabTax, oldSlabTax: o.slabTax,
+        newRebate: n.rebate, oldRebate: o.rebate,
+        newSurchargeCess: n.surchargeCess, oldSurchargeCess: o.surchargeCess,
+        newSurcharge: n.surcharge, oldSurcharge: o.surcharge,
+        newCessOnly: n.cessOnly, oldCessOnly: o.cessOnly,
+        newTotal: n.total, oldTotal: o.total,
+        newMeta: n.meta, oldMeta: o.meta,
+        dedSave: formatINR(r.deductionsSave),
+
+        employerNpsCap: claimed("employerNps") > empNew ? `Only ${formatINR(empNew)} counts (14% of basic + DA)` : empCap,
+        employerNpsSave: claimed("employerNps") > 0
+          ? `Saves ${formatINR(r.newEmployerNpsSaves)} new, ${formatINR(r.saves.employerNps)} old`
+          : "",
+        c80Cap: cap("c80", caps.c80), c80Save: saves("c80"),
+        npsOwnCap: cap("npsOwn", caps.npsOwn, `Up to ${formatINR(caps.npsOwn)}, over and above 80C`), npsOwnSave: saves("npsOwn"),
+        d80SelfCap: cap("d80Self", selfCap, `Up to ${formatINR(selfCap)}${senior ? " at 60 or older" : ""}`), d80SelfSave: saves("d80Self"),
+        d80ParentsCap: cap("d80Parents", parentsCap, `Up to ${formatINR(parentsCap)}${v.parentsSenior ? " for parents 60 or older" : ""}`),
+        d80ParentsSave: saves("d80Parents"),
+        hraExempt: formatINR(item("hra")),
+        hraSave: item("hra") > 0 ? `Saves ${formatINR(r.saves.hra)}` : "",
+        homeLoanCap: cap("homeLoan", caps.homeLoan, `Up to ${formatINR(caps.homeLoan)}, for the home you live in`), homeLoanSave: saves("homeLoan"),
+        eduLoanCap: "No limit, for up to 8 years", eduLoanSave: saves("eduLoan"),
+        savingsInterestLaw: senior ? "80TTB, section 153." : "80TTA, section 153.",
+        savingsInterestCap: claimed("savingsInterest") > claimed("otherIncome") && claimed("otherIncome") < interestCap
+          ? "Add this interest to other income above"
+          : cap("savingsInterest", interestCap, senior ? `Any deposits, up to ${formatINR(interestCap)}` : `Savings accounts, up to ${formatINR(interestCap)}`),
+        savingsInterestSave: saves("savingsInterest"),
+        otherDeductionsSave: saves("otherDeductions"),
       };
     },
-    // Comparison bars: length by total tax; the cheaper regime is marked.
+    // Regime tiles: bar length by total tax; the cheaper regime is tagged and tinted.
     // Slab-wise panel: one row per slab for each regime; slabs your income doesn't reach are muted.
     dom: (r, form) => {
-      for (const key of ["old", "new"]) {
+      for (const key of ["new", "old"]) {
         const body = form.querySelector(`[data-slab-rows="${key}"]`);
         if (!body) continue;
         body.innerHTML = r[key].slabs
@@ -115,14 +171,16 @@ export const calculators = {
           .join("");
       }
       const max = Math.max(r.old.total, r.new.total, 1);
-      for (const key of ["old", "new"]) {
-        const bar = /** @type {HTMLElement | null} */ (form.querySelector(`[data-bar="${key}"]`));
-        if (!bar) continue;
-        bar.style.setProperty("--bar", String(r[key].total / max));
-        bar.classList.toggle("is-better", r.better === key);
+      for (const key of ["new", "old"]) {
+        form.querySelectorAll(`[data-regime="${key}"]`).forEach((node) => {
+          const el = /** @type {HTMLElement} */ (node);
+          el.style.setProperty("--bar", String(r[key].total / max));
+          el.classList.toggle("is-better", r.better === key);
+        });
       }
-      const table = /** @type {HTMLElement | null} */ (form.querySelector(".regime-table"));
-      if (table) table.dataset.better = r.better;
+      form.querySelectorAll("[data-better]").forEach((el) => {
+        /** @type {HTMLElement} */ (el).dataset.better = r.better;
+      });
     },
   },
 };

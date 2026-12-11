@@ -17,6 +17,8 @@ import {
   slabTax,
   slabBreakdown,
   incomeTax,
+  hraExemption,
+  OLD_DEDUCTIONS,
   formatINR,
   formatCompact,
   formatWords,
@@ -119,6 +121,10 @@ const { incomeTax: itData } = JSON.parse(readFileSync(new URL("../src/_data/calc
 const rules = itData.rules;
 const tax = (o) => incomeTax({ rules, ...o });
 
+test("income tax rules can go in the page's single-quoted data-consts attribute", () => {
+  assert.ok(!JSON.stringify(rules).includes("'"), "an apostrophe in incomeTax.rules breaks the calculator on the page");
+});
+
 test("tax saving is zero under the new regime", () => {
   const t = taxSaving({ amount: 150000, slab: 30, limit: 150000, cess: 4, regime: 1 });
   assert.equal(t.taxSaved, 0);
@@ -197,9 +203,110 @@ test("surcharge has marginal relief at ₹50 lakh", () => {
 });
 
 test("the comparison picks the cheaper regime", () => {
-  const r = tax({ salary: 1500000, c80: 150000, d80: 25000 });
+  const r = tax({ salary: 1500000, c80: 150000, d80Self: 25000 });
   assert.equal(r.better, r.old.total > r.new.total ? "new" : "old");
   assert.equal(r.saving, Math.abs(r.old.total - r.new.total));
+});
+
+test("rules match the Finance Act 2026 and the Income-tax Act 2025 (tax year 2026-27)", () => {
+  // Section 202 (new regime) and First Schedule Part I-B (old regime)
+  assert.deepEqual(rules.new.slabs.below60, [[400000, 0], [800000, 0.05], [1200000, 0.1], [1600000, 0.15], [2000000, 0.2], [2400000, 0.25], [null, 0.3]]);
+  assert.deepEqual(rules.old.slabs.below60, [[250000, 0], [500000, 0.05], [1000000, 0.2], [null, 0.3]]);
+  assert.equal(rules.old.slabs.senior[0][0], 300000);
+  assert.equal(rules.old.slabs.superSenior[0][0], 500000);
+  // Section 19 standard deduction, section 156 rebate
+  assert.deepEqual([rules.new.standardDeduction, rules.old.standardDeduction], [75000, 50000]);
+  assert.deepEqual([rules.new.rebateLimit, rules.new.rebateMax, rules.old.rebateLimit, rules.old.rebateMax], [1200000, 60000, 500000, 12500]);
+  // Sections 123, 124, 126, 22, 153
+  assert.deepEqual(rules.caps, {
+    c80: 150000, npsOwn: 50000, d80Self: 25000, d80SelfSenior: 50000, d80Parents: 25000, d80ParentsSenior: 50000,
+    homeLoan: 200000, savingsInterest: 10000, savingsInterestSenior: 50000,
+  });
+  assert.deepEqual(rules.employerNps, { old: 0.1, oldGovt: 0.14, new: 0.14 });
+  assert.equal(rules.cess, 4);
+});
+
+test("HRA exemption is the least of the three amounts", () => {
+  // Basic + DA 5,00,000, HRA 2,50,000, rent 4,00,000: rent - 10% = 3,50,000; 50% = 2,50,000; 40% = 2,00,000
+  assert.equal(hraExemption({ basic: 500000, hraReceived: 250000, rent: 400000, metro: true, rules }), 250000);
+  assert.equal(hraExemption({ basic: 500000, hraReceived: 250000, rent: 400000, metro: false, rules }), 200000);
+  // Rent paid is the limit: 2,40,000 - 60,000 = 1,80,000
+  assert.equal(hraExemption({ basic: 600000, hraReceived: 300000, rent: 240000, metro: true, rules }), 180000);
+  // Rent below 10% of basic, or no HRA: nothing is exempt
+  assert.equal(hraExemption({ basic: 600000, hraReceived: 300000, rent: 50000, metro: true, rules }), 0);
+  assert.equal(hraExemption({ basic: 600000, hraReceived: 0, rent: 300000, metro: true, rules }), 0);
+  // In the calculator: the 50% cities (city 1 or 2) and the rest (city 0)
+  const base = { salary: 1200000, basic: 500000, hraReceived: 250000, rent: 400000 };
+  assert.equal(tax({ ...base, city: 2 }).old.items.hra, 250000);
+  assert.equal(tax({ ...base, city: 0 }).old.items.hra, 200000);
+  // HRA doesn't count under the new regime
+  assert.equal(tax({ ...base, city: 2 }).new.total, tax({ salary: 1200000 }).new.total);
+});
+
+test("employer's NPS contribution counts in both regimes, within its limit", () => {
+  // Basic + DA 10,00,000; employer pays 1,50,000: new regime 14% = 1,40,000; old regime 10% = 1,00,000 (14% for government)
+  const r = tax({ salary: 2000000, basic: 1000000, employerNps: 150000 });
+  assert.equal(r.new.deductions, 140000);
+  assert.equal(r.new.taxable, 2000000 - 75000 - 140000);
+  assert.equal(r.old.items.employerNps, 100000);
+  assert.equal(tax({ salary: 2000000, basic: 1000000, employerNps: 150000, govtEmployer: 1 }).old.items.employerNps, 140000);
+  // It saves tax in the new regime too
+  assert.ok(r.newEmployerNpsSaves > 0);
+  assert.equal(r.newEmployerNpsSaves, tax({ salary: 2000000, basic: 1000000 }).new.total - r.new.total);
+});
+
+test("old regime deductions keep to their limits", () => {
+  const items = (o) => tax({ salary: 1500000, ...o }).old.items;
+  assert.equal(items({ c80: 400000 }).c80, 150000);
+  assert.equal(items({ npsOwn: 80000 }).npsOwn, 50000);
+  // Health insurance: ₹25,000 for you and family, ₹50,000 if you are 60 or older; the same for parents
+  assert.equal(items({ d80Self: 40000 }).d80Self, 25000);
+  assert.equal(items({ d80Self: 40000, age: 1 }).d80Self, 40000);
+  assert.equal(items({ d80Parents: 60000 }).d80Parents, 25000);
+  assert.equal(items({ d80Parents: 60000, parentsSenior: 1 }).d80Parents, 50000);
+  assert.equal(items({ homeLoan: 350000 }).homeLoan, 200000);
+  // Education loan interest and other deductions have no fixed limit
+  assert.equal(items({ eduLoan: 300000 }).eduLoan, 300000);
+  assert.equal(items({ otherDeductions: 120000 }).otherDeductions, 120000);
+  // Savings interest: ₹10,000 (₹50,000 of any deposit interest at 60+), and only if it is in the income entered
+  assert.equal(items({ otherIncome: 8000, savingsInterest: 12000 }).savingsInterest, 8000);
+  assert.equal(items({ otherIncome: 30000, savingsInterest: 12000 }).savingsInterest, 10000);
+  assert.equal(items({ otherIncome: 60000, savingsInterest: 60000, age: 1 }).savingsInterest, 50000);
+  // None of them changes the new regime
+  const all = { c80: 150000, npsOwn: 50000, d80Self: 25000, d80Parents: 25000, homeLoan: 200000, eduLoan: 50000, otherDeductions: 10000 };
+  assert.equal(tax({ salary: 1500000, ...all }).new.total, tax({ salary: 1500000 }).new.total);
+  // The old regime total adds them all up
+  const r = tax({ salary: 1500000, ...all });
+  assert.equal(r.old.deductions, OLD_DEDUCTIONS.reduce((s, k) => s + r.old.items[k], 0));
+  assert.equal(r.old.taxable, 1500000 - 50000 - r.old.deductions);
+});
+
+test("each deduction shows the tax it saves on its own", () => {
+  // ₹15 lakh salary: all of the ₹1,50,000 falls in the 30% slab, so it saves 45,000 + 4% cess = 46,800
+  const r = tax({ salary: 1500000, c80: 150000 });
+  assert.equal(r.saves.c80, 46800);
+  assert.equal(r.saves.npsOwn, 0);
+  assert.equal(r.deductionsSave, 46800);
+  // Two deductions: each one's saving is measured with the other still claimed
+  const two = tax({ salary: 1500000, c80: 150000, npsOwn: 50000 });
+  assert.equal(two.saves.npsOwn, 15600);
+  assert.equal(two.deductionsSave, 62400);
+});
+
+test("break-even: the deductions at which the old regime starts to cost less", () => {
+  // ₹15 lakh salary: new regime ₹97,500. The old regime matches it at about ₹5.44 lakh of deductions.
+  const r = tax({ salary: 1500000 });
+  assert.equal(r.better, "new");
+  near(r.breakEven, 543750, 50);
+  const at = tax({ salary: 1500000, otherDeductions: r.breakEven });
+  const below = tax({ salary: 1500000, otherDeductions: r.breakEven - 1 });
+  assert.ok(at.old.total <= at.new.total);
+  assert.ok(below.old.total > below.new.total);
+  // ₹6 lakh salary: no tax in the new regime; the old regime gets there once ₹50,000 of deductions bring taxable income to ₹5 lakh
+  assert.equal(tax({ salary: 600000 }).new.total, 0);
+  assert.equal(tax({ salary: 600000 }).breakEven, 50000);
+  // When the old regime already costs no more without deductions, the break-even is zero
+  assert.equal(tax({ salary: 300000 }).breakEven, 0);
 });
 
 test("Indian number formatting", () => {

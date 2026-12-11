@@ -2,17 +2,42 @@
 layout: layouts/inner-page.njk
 permalink: income-tax.html
 title: Income tax calculator
-heading: "Income tax calculator: old vs new regime"
+heading: "Income tax calculator: new vs old regime"
 crumb: Income tax calculator
-description: "Free income tax calculator for salaried employees. Compare your tax under the old and new regimes, with 80C, 80D, HRA, home loan and NPS deductions."
-intro: "For salaried employees: see your tax under both regimes side by side, and which one saves you more."
-pageCss: calculators
+description: "Free income tax calculator for salaried employees, tax year 2026-27. Compare the new and old regimes, and see what ELSS, PPF, NPS, health insurance, HRA and home loan deductions save you."
+intro: "For salaried employees, tax year 2026-27 (April 2026 to March 2027). See your tax under the new and the old regime, what each deduction saves you, and which regime costs less."
+pageCss: income-tax
 pageJs: calculators
 ---
 {% from "components/calc-fields.njk" import rangeField %}
 {% from "components/icons.njk" import icon %}
 {%- set it = calculators.incomeTax %}
+{%- set R = it.rules %}
 {%- set L = calculators.limits %}
+
+{#- One deduction: what it is, its law and limit, the amount box, and the tax it saves (filled in by the script).
+    law: short section reference ("80C, section 123."); cap: the limit line, replaced live by [data-out="<key>Cap"]. -#}
+{% macro ded(id, key, name, law, cap, value) -%}
+{%- set boxValue = value | inr -%}
+{%- set width = ([(boxValue | string | length), 2] | sort | last) + 0.5 + "ch" -%}
+<div class="ded" data-field="{{ key }}" data-kind="inr" data-min="0" data-max="{{ L.deduction.max }}">
+  <div class="ded__text">
+    <label class="ded__name" for="{{ id }}">{{ name }}</label>
+    <span class="ded__note" id="{{ id }}-note"><span data-out="{{ key }}Law">{{ law }}</span> <span data-out="{{ key }}Cap">{{ cap }}</span></span>
+  </div>
+  <div class="range-field__box ded__box">
+    <span class="range-field__affix" aria-hidden="true">₹</span>
+    <input class="range-field__input" id="{{ id }}" data-box type="text" inputmode="numeric" value="{{ boxValue }}" autocomplete="off" spellcheck="false" aria-describedby="{{ id }}-note {{ id }}-save" style="--w: {{ width }}">
+  </div>
+  <output class="ded__save" id="{{ id }}-save" for="{{ id }}" data-out="{{ key }}Save"></output>
+  {%- if caller %}{{ caller() }}{% endif %}
+</div>
+{%- endmacro %}
+
+{#- A yes/no tick box that feeds the calculator (1 when ticked). -#}
+{% macro tick(id, key, label, checked) -%}
+<label class="tick" data-choice="{{ key }}"><input type="checkbox" id="{{ id }}" value="1"{% if checked %} checked{% endif %}><span>{{ label }}</span></label>
+{%- endmacro %}
 
 {#- One regime's tax, slab by slab. The slab rows are filled in by the calculator script. -#}
 {% macro slabTable(key, title, cess) -%}
@@ -22,7 +47,7 @@ pageJs: calculators
   <tbody data-slab-rows="{{ key }}"></tbody>
   <tfoot>
     <tr class="is-sum"><th scope="row" colspan="2">Taxable income and tax on slabs</th><td data-out="{{ key }}Taxable"></td><td data-out="{{ key }}SlabTax"></td></tr>
-    <tr><th scope="row" colspan="3">Less rebate (section 87A)</th><td data-out="{{ key }}Rebate"></td></tr>
+    <tr><th scope="row" colspan="3">Less rebate (87A, now section 156)</th><td data-out="{{ key }}Rebate"></td></tr>
     <tr><th scope="row" colspan="3">Add surcharge</th><td data-out="{{ key }}Surcharge"></td></tr>
     <tr><th scope="row" colspan="3">Add health and education cess ({{ cess }}%)</th><td data-out="{{ key }}CessOnly"></td></tr>
     <tr class="is-total"><th scope="row" colspan="3">Total tax <span>(rounded to the nearest ₹10)</span></th><td data-out="{{ key }}Total"></td></tr>
@@ -30,12 +55,18 @@ pageJs: calculators
 </table>
 {%- endmacro %}
 
-<section class="section section--tight" aria-label="Income tax calculator">
+<section class="section section--tight it-section" aria-label="Income tax calculator">
   <div class="container">
-    <div class="calc calc--full" data-calc="incomeTax" data-consts='{"rules": {{ it.rules | json | safe }}}'>
-      <div class="calc__inputs">
-        <div class="field-row field-row--3">
-          {{ rangeField("it-salary", "salary", "Yearly salary", it.salary, "inr", L.income, { stacked: true, noStepper: true }) }}
+    <div class="calc it" data-calc="incomeTax" data-consts='{"rules": {{ R | json | safe }}}'>
+     {#- The inputs and the result rail share their own grid, so the sticky rail stops where the deductions end. -#}
+     <div class="it-main">
+
+      {#- Income: used by both regimes. -#}
+      <div class="it-block it-block--income">
+        <h2 class="it-block__title">Your income</h2>
+        <div class="field-row it-income">
+          {{ rangeField("it-salary", "salary", "Salary for the year", it.salary, "inr", L.income, { stacked: true, noStepper: true }) }}
+          {{ rangeField("it-basic", "basic", "Basic pay + DA", it.basic, "inr", L.income, { stacked: true, noStepper: true }) }}
           {{ rangeField("it-other", "otherIncome", "Other income", it.otherIncome, "inr", L.income, { stacked: true, noStepper: true }) }}
           <div class="range-field range-field--stacked">
             <div class="range-field__head">
@@ -50,69 +81,216 @@ pageJs: calculators
             </div>
           </div>
         </div>
-        <p class="field-group-label">Deductions you claim <span>(count only under the old regime)</span></p>
-        <div class="field-row field-row--3">
-          {{ rangeField("it-80c", "c80", "80C: PPF, ELSS, EPF", it.c80, "inr", L.deduction, { stacked: true, noStepper: true }) }}
-          {{ rangeField("it-80d", "d80", "Health insurance (80D)", it.d80, "inr", L.deduction, { stacked: true, noStepper: true }) }}
-          {{ rangeField("it-hra", "hra", "HRA exemption", it.hra, "inr", L.deduction, { stacked: true, noStepper: true }) }}
-        </div>
-        <div class="field-row field-row--3">
-          {{ rangeField("it-home", "homeLoan", "Home loan interest", it.homeLoan, "inr", L.deduction, { stacked: true, noStepper: true }) }}
-          {{ rangeField("it-nps", "nps", "NPS (80CCD 1B)", it.nps, "inr", L.deduction, { stacked: true, noStepper: true }) }}
-          {{ rangeField("it-other-ded", "otherDeductions", "Other deductions", it.otherDeductions, "inr", L.deduction, { stacked: true, noStepper: true }) }}
-        </div>
+        <p class="it-hint">Salary before tax, with all allowances. Basic pay + DA sets the HRA and NPS limits. Other income means interest, rent and the like.</p>
       </div>
-      <div class="calc__output">
-        <div class="result-hero">
+
+      {#- Results: new regime first. Sticky beside the inputs on a laptop; straight after income on a phone. -#}
+      <div class="it-results" id="it-results">
+        <h2 class="sr-only">Your tax</h2>
+        <div class="it-verdict result-hero" data-better="new">
           <span class="result-hero__label" data-out="verdict">&nbsp;</span>
           <output class="result-hero__value" data-out="saving">&nbsp;</output>
+          <span class="it-verdict__sub" data-out="savingMonthly"></span>
         </div>
-        <div class="regime-bars" aria-hidden="true">
-          <div class="regime-bar" data-bar="old"><span class="regime-bar__label">Old regime</span><span class="regime-bar__track"><span class="regime-bar__fill"></span></span><span class="regime-bar__value" data-out="oldTotal"></span></div>
-          <div class="regime-bar" data-bar="new"><span class="regime-bar__label">New regime</span><span class="regime-bar__track"><span class="regime-bar__fill"></span></span><span class="regime-bar__value" data-out="newTotal"></span></div>
-        </div>
-        <table class="regime-table">
-          <caption class="sr-only">Tax under the old and new regimes</caption>
-          <thead><tr><th scope="col"><span class="sr-only">Item</span></th><th scope="col">Old regime</th><th scope="col">New regime</th></tr></thead>
+        <ul class="it-regimes" role="list">
+          <li class="it-regime" data-regime="new">
+            <span class="it-regime__name">New regime <span class="it-regime__tag">Lower tax</span></span>
+            <span class="it-regime__total" data-out="newTotal"></span>
+            <span class="it-regime__bar" aria-hidden="true"><span></span></span>
+            <span class="it-regime__meta" data-out="newMeta"></span>
+          </li>
+          <li class="it-regime" data-regime="old">
+            <span class="it-regime__name">Old regime <span class="it-regime__tag">Lower tax</span></span>
+            <span class="it-regime__total" data-out="oldTotal"></span>
+            <span class="it-regime__bar" aria-hidden="true"><span></span></span>
+            <span class="it-regime__meta" data-out="oldMeta"></span>
+          </li>
+        </ul>
+        <table class="regime-table" data-better="new">
+          <caption class="sr-only">How your tax is worked out under the new and old regimes</caption>
+          <thead><tr><th scope="col"><span class="sr-only">Step</span></th><th scope="col">New regime</th><th scope="col">Old regime</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Deductions, incl. standard</th><td data-out="oldDeductions"></td><td data-out="newDeductions"></td></tr>
-            <tr><th scope="row">Taxable income</th><td data-out="oldTaxable"></td><td data-out="newTaxable"></td></tr>
-            <tr><th scope="row">Tax after rebate</th><td data-out="oldTax"></td><td data-out="newTax"></td></tr>
-            <tr><th scope="row">Surcharge and cess</th><td data-out="oldCess"></td><td data-out="newCess"></td></tr>
-            <tr class="is-total"><th scope="row">Total tax</th><td data-out="oldTotal"></td><td data-out="newTotal"></td></tr>
-            <tr><th scope="row">Income after tax, a month</th><td data-out="oldMonthly"></td><td data-out="newMonthly"></td></tr>
+            <tr><th scope="row">Income</th><td data-out="newGross"></td><td data-out="oldGross"></td></tr>
+            <tr><th scope="row">Standard deduction</th><td data-out="newStd"></td><td data-out="oldStd"></td></tr>
+            <tr><th scope="row">Other deductions</th><td data-out="newDed"></td><td data-out="oldDed"></td></tr>
+            <tr class="is-sub"><th scope="row">Taxable income</th><td data-out="newTaxable"></td><td data-out="oldTaxable"></td></tr>
+            <tr><th scope="row">Tax on slabs</th><td data-out="newSlabTax"></td><td data-out="oldSlabTax"></td></tr>
+            <tr><th scope="row">Rebate</th><td data-out="newRebate"></td><td data-out="oldRebate"></td></tr>
+            <tr><th scope="row">Surcharge and cess</th><td data-out="newSurchargeCess"></td><td data-out="oldSurchargeCess"></td></tr>
+            <tr class="is-total"><th scope="row">Total tax</th><td data-out="newTotal"></td><td data-out="oldTotal"></td></tr>
           </tbody>
         </table>
+        <p class="it-breakeven" data-out="breakEvenText"></p>
       </div>
-      <div class="calc__bottom">
+
+      {#- Allowed in both regimes. -#}
+      <div class="it-block it-block--both">
+        <h2 class="it-block__title">Allowed in both regimes</h2>
+        {% call ded("it-emp-nps", "employerNps", "Your employer's NPS contribution", "80CCD(2), section 124.", "Up to 14% of basic + DA", it.employerNps) %}
+          <div class="ded__extra">{{ tick("it-govt", "govtEmployer", "My employer is the Central or a State Government", it.govtEmployer) }}</div>
+        {% endcall %}
+        <p class="it-hint">It is part of your salary, so include it in the salary above too.</p>
+      </div>
+
+      {#- Old regime only. -#}
+      <div class="it-block it-block--old">
+        <div class="it-block__head">
+          <h2 class="it-block__title">Deductions for the old regime</h2>
+          <p class="it-block__total">Together they save <strong data-out="dedSave"></strong></p>
+        </div>
+        <p class="it-hint">The new regime doesn't allow these. Enter what you pay in the year; anything over a limit is left out. Sections are shown with their old number first, then the number in the Income-tax Act, 2025.</p>
+
+        <h3 class="it-sub">Investments and NPS</h3>
+        {% call ded("it-80c", "c80", "ELSS, PPF, EPF, life insurance and more", "80C, section 123.", "Up to ₹" + (R.caps.c80 | inr), it.c80) %}
+          <details class="ded__more">
+            <summary>What counts towards ₹{{ R.caps.c80 | inr }}</summary>
+            <ul>
+              <li>ELSS tax saver mutual funds (3-year lock-in)</li>
+              <li>PPF, and your own share of EPF and VPF</li>
+              <li>Life insurance premiums for you, your spouse or children</li>
+              <li>NSC and Sukanya Samriddhi accounts</li>
+              <li>5-year tax saver bank FDs and post office time deposits</li>
+              <li>Senior Citizens Savings Scheme</li>
+              <li>School or college tuition fees, for up to two children</li>
+              <li>Home loan principal, stamp duty and registration</li>
+              <li>Your own NPS contribution, up to 10% of basic + DA</li>
+              <li>ULIPs and insurers' pension plans</li>
+            </ul>
+          </details>
+        {% endcall %}
+        {{ ded("it-nps-own", "npsOwn", "Your own NPS contribution (extra)", "80CCD(1B), section 124.", "Up to ₹" + (R.caps.npsOwn | inr) + ", over and above 80C", it.npsOwn) }}
+
+        <h3 class="it-sub">Health insurance</h3>
+        {{ ded("it-80d-self", "d80Self", "For you, your spouse and children", "80D, section 126.", "Up to ₹" + (R.caps.d80Self | inr), it.d80Self) }}
+        {% call ded("it-80d-parents", "d80Parents", "For your parents", "80D, section 126.", "Up to ₹" + (R.caps.d80Parents | inr), it.d80Parents) %}
+          <div class="ded__extra">{{ tick("it-parents-senior", "parentsSenior", "My parents are 60 or older", it.parentsSenior) }}</div>
+        {% endcall %}
+
+        <h3 class="it-sub">House rent (HRA)</h3>
+        {{ ded("it-hra", "hraReceived", "HRA you receive", "The house rent allowance in your salary.", "", it.hraReceived) }}
+        {{ ded("it-rent", "rent", "Rent you pay", "For the whole year.", "", it.rent) }}
+        <div class="ded ded--select">
+          <div class="ded__text">
+            <label class="ded__name" for="it-city">Your rented home is in</label>
+            <span class="ded__note" id="it-city-note">Up to half of basic + DA can be tax-free in these eight cities, {{ R.hra.other * 100 }}% elsewhere.</span>
+          </div>
+          <div class="range-field__box range-field__box--select ded__box" data-choice="city">
+            <select class="range-field__select" id="it-city" aria-describedby="it-city-note">
+              {%- for c in ["Kanpur or another city", "Ahmedabad", "Bengaluru", "Chennai", "Delhi", "Hyderabad", "Kolkata", "Mumbai", "Pune"] %}
+              <option value="{{ loop.index0 }}"{% if it.city == loop.index0 %} selected{% endif %}>{{ c }}</option>
+              {%- endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="ded ded--result">
+          <div class="ded__text">
+            <span class="ded__name">Tax-free HRA</span>
+            <span class="ded__note">The least of: HRA you receive; rent minus 10% of basic + DA; half (or {{ R.hra.other * 100 }}%) of basic + DA.</span>
+          </div>
+          <strong class="ded__value" data-out="hraExempt"></strong>
+          <output class="ded__save" data-out="hraSave"></output>
+        </div>
+
+        <h3 class="it-sub">Loans and interest</h3>
+        {{ ded("it-home", "homeLoan", "Home loan interest", "24(b), section 22.", "Up to ₹" + (R.caps.homeLoan | inr) + ", for the home you live in", it.homeLoan) }}
+        {{ ded("it-edu", "eduLoan", "Education loan interest", "80E, section 129.", "No limit, for up to 8 years", it.eduLoan) }}
+        {{ ded("it-interest", "savingsInterest", "Interest from bank deposits", "80TTA, section 153.", "Savings accounts, up to ₹" + (R.caps.savingsInterest | inr), it.savingsInterest) }}
+
+        <h3 class="it-sub">Anything else</h3>
+        {{ ded("it-other-ded", "otherDeductions", "Other deductions", "Donations (80G), professional tax, disability and others.", "", it.otherDeductions) }}
+
+        <a class="it-dock" href="#it-results" data-better="new">
+          <span class="it-dock__item" data-regime="new">New<span class="sr-only"> regime</span> <strong data-out="newTotal"></strong></span>
+          <span class="it-dock__item" data-regime="old">Old<span class="sr-only"> regime</span> <strong data-out="oldTotal"></strong></span>
+          <span class="it-dock__go">See result</span>
+        </a>
+      </div>
+     </div>
+
+      <div class="calc__bottom it-bottom">
         <details class="calc__table">
           <summary>
             <span class="calc__table-title">{{ icon("percent") }}See the slab-wise tax calculation</span>
             {{ icon("chevron-down", "calc__table-chevron") }}
           </summary>
           <div class="slab-calc">
-            {{ slabTable("old", "Old regime", it.rules.cess) }}
-            {{ slabTable("new", "New regime", it.rules.cess) }}
+            {{ slabTable("new", "New regime", R.cess) }}
+            {{ slabTable("old", "Old regime", R.cess) }}
           </div>
         </details>
-        <p class="calc__note">An estimate for salaried individuals, not tax advice. {{ it.rulesFor }} Includes the standard deduction, rebate, surcharge and 4% cess; doesn't cover capital gains or other special-rate income. <span class="placeholder">[PLACEHOLDER: have a tax advisor confirm the rates and limits before launch]</span></p>
+        <p class="calc__note">An estimate for resident salaried individuals, not tax advice. {{ it.rulesFor }} Includes the standard deduction, rebate with marginal relief, surcharge with marginal relief and {{ R.cess }}% cess; leaves out capital gains and other special-rate income. Rates and limits checked on 11 December 2026. <span class="placeholder">[PLACEHOLDER: have a tax advisor confirm the rates and limits before launch]</span></p>
       </div>
     </div>
   </div>
 </section>
 
-<section class="section section--alt section--tight" aria-labelledby="it-how">
-  <div class="container split align-start">
-    <div class="prose">
-      <h2 id="it-how">How the comparison works</h2>
-      <p><strong>New regime:</strong> lower slab rates and a standard deduction of ₹{{ it.rules.new.standardDeduction | inr }}, but most other deductions aren't allowed. No tax is due if your taxable income is up to ₹{{ it.rules.new.rebateLimit | inr }}.</p>
-      <p><strong>Old regime:</strong> higher slab rates, a standard deduction of ₹{{ it.rules.old.standardDeduction | inr }}, plus deductions such as 80C (up to ₹{{ it.rules.caps.c80 | inr }}), health insurance, HRA and home loan interest. No tax is due if your taxable income is up to ₹{{ it.rules.old.rebateLimit | inr }}.</p>
-      <p>If you claim large deductions, the old regime can still work out cheaper. The calculator shows both so you can see which one suits you.</p>
+<section class="section section--alt section--tight" aria-labelledby="it-regimes-title">
+  <div class="container">
+    <h2 id="it-regimes-title" class="it-h2">What each regime lets you claim</h2>
+    <div class="it-compare">
+      <div class="it-compare__col">
+        <h3>New regime <span>(applies unless you choose the old one)</span></h3>
+        <ul class="it-list it-list--yes">
+          <li>Standard deduction of ₹{{ R.new.standardDeduction | inr }} on your salary</li>
+          <li>Your employer's NPS contribution, up to 14% of basic + DA</li>
+          <li>No tax if your taxable income is up to ₹{{ R.new.rebateLimit | inr }}, with relief just above it</li>
+          <li>Lower slab rates: nil up to ₹4 lakh, then 5% rising to 30% above ₹24 lakh</li>
+        </ul>
+        <p class="it-compare__no"><strong>Not allowed:</strong> 80C investments, your own extra NPS contribution, health insurance, HRA, interest on the home loan for the home you live in, education loan interest, deposit interest, donations and professional tax.</p>
+      </div>
+      <div class="it-compare__col">
+        <h3>Old regime <span>(choose it when you file your return)</span></h3>
+        <ul class="it-list it-list--yes">
+          <li>Standard deduction of ₹{{ R.old.standardDeduction | inr }} on your salary</li>
+          <li>Every deduction in the calculator above, each within its limit</li>
+          <li>No tax if your taxable income is up to ₹{{ R.old.rebateLimit | inr }}</li>
+          <li>Higher tax-free limits at 60 (₹3 lakh) and at 80 (₹5 lakh)</li>
+        </ul>
+        <p class="it-compare__no"><strong>Keep in mind:</strong> higher slab rates (20% from ₹5 lakh, 30% above ₹10 lakh), so it only pays off when your deductions are large.</p>
+      </div>
     </div>
-    <div class="info-card">
-      <h3>Saving tax with ELSS?</h3>
-      <p>Under the old regime, ELSS mutual funds count towards your 80C deduction. See how much tax an ELSS investment could save you.</p>
-      <div class="info-card__foot"><a class="btn btn--secondary" href="calculators.html#tax">Open the tax saving calculator</a></div>
+    <p class="calc__note it-compare__note">If you have no business income, you can pick the regime each year, when you file your income tax return.</p>
+  </div>
+</section>
+
+<section class="section section--tight" aria-labelledby="it-save-title">
+  <div class="container">
+    <div class="it-save-head">
+      <h2 id="it-save-title" class="it-h2">Ways to save tax under the old regime</h2>
+      <p>The limits for tax year {{ it.taxYear }}. Investments have their own risks and lock-ins: choose them for your goals, not only for the tax saved.</p>
+    </div>
+    {%- set c80 = "₹" + (R.caps.c80 | inr) %}
+    {%- set guide = [
+      ["ELSS tax saver mutual funds", "80C (123)", c80 + " in total, shared with the next four", "3-year lock-in, the shortest of the tax-saving options. Invests mostly in shares, so returns go up and down."],
+      ["PPF, EPF and VPF", "80C (123)", "Within the same " + c80, "Your own contributions count."],
+      ["Life insurance premium", "80C (123)", "Within the same " + c80, "For you, your spouse or children. For policies from April 2012, premium up to 10% of the sum assured counts."],
+      ["NSC, Sukanya Samriddhi, Senior Citizens Savings Scheme, 5-year tax saver FD", "80C (123)", "Within the same " + c80, "Savings schemes and deposits that pay interest rather than market returns."],
+      ["Tuition fees, home loan principal", "80C (123)", "Within the same " + c80, "Tuition for up to two children. Principal includes stamp duty and registration."],
+      ["NPS, your own extra contribution", "80CCD(1B) (124)", "₹" + (R.caps.npsOwn | inr), "On top of the " + c80 + ". Contributions to NPS Vatsalya for your children share this limit."],
+      ["NPS, your employer's contribution", "80CCD(2) (124)", "14% of basic + DA (10% in the old regime for private employers)", "The one deduction here that the new regime allows too."],
+      ["Health insurance", "80D (126)", "₹" + (R.caps.d80Self | inr) + " for your family, ₹" + (R.caps.d80Parents | inr) + " for parents (₹" + (R.caps.d80SelfSenior | inr) + " each at 60+)", "Includes up to ₹5,000 for preventive health check-ups."],
+      ["Home loan interest", "24(b) (22)", "₹" + (R.caps.homeLoan | inr), "For the home you live in."],
+      ["Education loan interest", "80E (129)", "No limit", "For you, your spouse or children; for up to 8 years."],
+      ["Bank deposit interest", "80TTA, 80TTB (153)", "₹" + (R.caps.savingsInterest | inr) + " (₹" + (R.caps.savingsInterestSenior | inr) + " at 60+)", "Savings accounts only, or any deposits at 60+."]
+    ] %}
+    {#- Explicit roles keep it a table for screen readers when phones show each row as a block. -#}
+    <table class="it-guide" role="table" aria-label="Deductions under the old regime and their limits">
+      <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Where your money goes</th><th scope="col" role="columnheader">Section</th><th scope="col" role="columnheader">Limit a year</th><th scope="col" role="columnheader">Good to know</th></tr></thead>
+      <tbody role="rowgroup">
+        {%- for g in guide %}
+        <tr role="row"><th scope="row" role="rowheader">{{ g[0] }}</th><td role="cell" data-label="Section">{{ g[1] }}</td><td role="cell" data-label="Limit">{{ g[2] }}</td><td role="cell" data-label="Good to know">{{ g[3] }}</td></tr>
+        {%- endfor %}
+      </tbody>
+    </table>
+    <div class="it-cta">
+      <div>
+        <h3>Saving tax with ELSS?</h3>
+        <p>See how much tax an ELSS investment could save you, or talk to us about funds that suit your goals.</p>
+      </div>
+      <div class="it-cta__actions">
+        <a class="btn btn--primary" href="calculators.html#tax">Open the tax saving calculator</a>
+        <a class="btn btn--secondary" href="contact.html">Talk to us</a>
+      </div>
     </div>
   </div>
 </section>

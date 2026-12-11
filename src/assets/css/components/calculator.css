@@ -149,52 +149,8 @@
 }
 .range-field__select:focus-visible { outline: none; box-shadow: none; }
 
-/* A small heading over a group of fields. */
-.field-group-label { margin-top: 0.25rem; font-size: 0.8125rem; font-weight: 600; color: var(--black); }
-.field-group-label span { color: var(--grey-500); font-weight: 500; }
-
 /* Settings that don't apply right now (e.g. the slab under the new regime). */
 .is-muted { opacity: 0.45; transition: opacity var(--dur-ui) ease; }
-
-/* ---- Old vs new regime comparison -------------------------------------- */
-.regime-bars { display: grid; gap: 0.5rem; }
-.regime-bar {
-  display: grid;
-  grid-template-columns: 6.5rem minmax(0, 1fr) 6.5rem;
-  align-items: center;
-  gap: 0.75rem;
-  font-size: 0.875rem;
-}
-.regime-bar__label { color: var(--grey-600); }
-.regime-bar__track { height: 12px; border-radius: 6px; background: var(--off-white); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
-.regime-bar__fill {
-  display: block;
-  height: 100%;
-  border-radius: 6px;
-  background: var(--line-strong);
-  transform-origin: left center;
-  transform: scaleX(var(--bar, 0));
-  transition: transform 300ms var(--ease-out), background-color var(--dur-ui) ease;
-}
-.regime-bar__value { text-align: right; font-weight: 600; color: var(--black); font-variant-numeric: tabular-nums; }
-.regime-bar.is-better .regime-bar__fill { background: var(--green-700); }
-.regime-bar.is-better .regime-bar__label { color: var(--green-700); font-weight: 600; }
-
-.regime-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
-.regime-table th, .regime-table td { padding: 0.4rem 0.5rem; border-bottom: 1px solid var(--line); }
-.regime-table thead th { text-align: right; font-size: 0.8125rem; font-weight: 600; color: var(--grey-500); }
-.regime-table th[scope="row"] { text-align: left; font-weight: 400; color: var(--grey-600); padding-left: 0; }
-.regime-table td { text-align: right; color: var(--black); font-weight: 500; white-space: nowrap; }
-.regime-table td:last-child, .regime-table thead th:last-child { padding-right: 0; }
-.regime-table .is-total th, .regime-table .is-total td { font-weight: 700; color: var(--black); border-top: 1.5px solid var(--line-strong); }
-/* The cheaper regime's column is tinted green. */
-.regime-table[data-better="old"] td:nth-child(2),
-.regime-table[data-better="new"] td:nth-child(3),
-.regime-table[data-better="old"] thead th:nth-child(2),
-.regime-table[data-better="new"] thead th:nth-child(3) { color: var(--green-700); }
-@media (prefers-reduced-motion: reduce) {
-  .regime-bar__fill { transition: none; }
-}
 
 /* ---- Choice chips (tax slab) ------------------------------------------ */
 .choice { border: 0; padding: 0; display: grid; gap: var(--space-2); }
@@ -359,36 +315,6 @@
   .calc__table th { white-space: normal; vertical-align: bottom; line-height: 1.3; }
   .calc__table th:first-child, .calc__table td:first-child { padding-left: 1rem; }
   .calc__table th:last-child, .calc__table td:last-child { padding-right: 1rem; }
-}
-
-/* Slab-wise tax (income tax page): old and new regime side by side inside the opening panel.
-   Scoped under .calc__table to override the year-by-year table's cell styles. */
-.slab-calc { display: grid; gap: 1.5rem; align-items: start; padding: 1rem 1.25rem 1.25rem; }
-.calc__table[open] .slab-calc { animation: table-in 200ms ease both; }
-@media (min-width: 60rem) {
-  .slab-calc { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 2.5rem; }
-}
-.calc__table .slab-calc__table { font-size: 0.875rem; }
-.calc__table .slab-calc__table caption { caption-side: top; text-align: left; padding-bottom: 0.4rem; font-weight: 700; color: var(--black); }
-.calc__table .slab-calc__table th, .calc__table .slab-calc__table td { padding: 0.4rem 0.6rem; line-height: 1.35; }
-.calc__table .slab-calc__table th { white-space: normal; }
-.calc__table .slab-calc__table thead th { position: static; font-size: 0.8125rem; vertical-align: bottom; }
-.calc__table .slab-calc__table tbody th { font-weight: 400; color: var(--grey-600); }
-.calc__table .slab-calc__table tbody tr:last-child td,
-.calc__table .slab-calc__table tbody tr:last-child th { border-bottom: 1px solid var(--line); }
-.calc__table .slab-calc__table .is-empty th,
-.calc__table .slab-calc__table .is-empty td { color: var(--grey-500); font-weight: 400; }
-.calc__table .slab-calc__table tfoot th { text-align: left; font-weight: 400; color: var(--grey-600); }
-.calc__table .slab-calc__table tfoot td { color: var(--black); font-weight: 600; }
-.calc__table .slab-calc__table .is-sum th,
-.calc__table .slab-calc__table .is-sum td { border-top: 1.5px solid var(--line-strong); color: var(--black); font-weight: 600; }
-.calc__table .slab-calc__table .is-total th,
-.calc__table .slab-calc__table .is-total td { background: var(--green-50); border-bottom: 0; color: var(--black); font-weight: 700; }
-.slab-calc__table .is-total span { font-size: 0.75rem; font-weight: 400; color: var(--grey-600); }
-@media (max-width: 37.49rem) {
-  .slab-calc { padding-inline: 0.5rem; }
-  .calc__table .slab-calc__table th, .calc__table .slab-calc__table td { padding-inline: 0.4rem; font-size: 0.8125rem; }
-  .calc__table .slab-calc__table caption { padding-left: 0.4rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

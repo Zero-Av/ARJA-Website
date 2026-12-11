@@ -1,0 +1,356 @@
+@import "../components/calculator.css";
+
+/* ---- Income tax calculator ---------------------------------------------
+   Income, then the result, then what counts in both regimes, then the old regime's deductions.
+   On a laptop the result is a sticky rail beside the inputs, so it stays in view while you fill in
+   deductions; on a phone it comes straight after income, and a small dock keeps both totals in view. */
+.it {
+  gap: 1.25rem;
+  padding: clamp(1rem, 0.7rem + 0.8vw, 1.5rem);
+}
+.it-main {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-areas: "income" "results" "both" "old";
+}
+.it-block--income { grid-area: income; }
+.it-results { grid-area: results; }
+.it-block--both { grid-area: both; }
+.it-block--old { grid-area: old; }
+
+@media (min-width: 64rem) {
+  .it-main {
+    grid-template-columns: minmax(0, 1fr) minmax(24rem, 27rem);
+    grid-template-areas:
+      "income results"
+      "both results"
+      "old results";
+    column-gap: clamp(1.5rem, 3vw, 2.5rem);
+    align-items: start;
+  }
+  .it-results { position: sticky; top: calc(var(--header-h) + 0.75rem); }
+}
+
+/* ---- Input blocks ---- */
+.it-block { display: grid; gap: 0.6rem; align-content: start; }
+.it-block--both,
+.it-block--old { padding-top: 1.1rem; border-top: 1px solid var(--line); }
+.it-block__title { font-size: var(--step-1); font-weight: 700; }
+.it-block__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; }
+.it-block__total { font-size: 0.875rem; color: var(--grey-600); }
+.it-block__total strong { color: var(--green-700); font-variant-numeric: tabular-nums; }
+.it-hint { font-size: 0.8125rem; line-height: 1.5; color: var(--grey-500); max-width: 66ch; }
+.it-sub { margin-top: 0.6rem; font-size: 0.9375rem; font-weight: 600; color: var(--black); }
+
+.it-income { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 40rem) {
+  .it-income { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* ---- One deduction: name and limit, amount, tax saved ---- */
+.ded {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 8.75rem;
+  grid-template-areas: "text box" "text save" "extra extra";
+  align-items: center;
+  column-gap: 0.75rem;
+  row-gap: 0.2rem;
+  padding-block: 0.55rem;
+  border-bottom: 1px solid var(--line);
+}
+@media (min-width: 40rem) {
+  .ded {
+    grid-template-columns: minmax(0, 1fr) 9.5rem 9rem;
+    grid-template-areas: "text box save" "extra extra extra";
+  }
+}
+.ded__text { grid-area: text; display: grid; gap: 0.1rem; }
+.ded__name { font-size: 0.9375rem; font-weight: 600; line-height: 1.3; color: var(--black); }
+.ded__note { font-size: 0.8125rem; line-height: 1.35; color: var(--grey-500); }
+.ded__box { grid-area: box; min-width: 0; min-height: 40px; padding-inline: 0.6rem; }
+.ded__save {
+  grid-area: save;
+  text-align: right;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--green-700);
+  font-variant-numeric: tabular-nums;
+}
+.ded__extra,
+.ded__more { grid-area: extra; }
+
+/* "What counts towards ₹1,50,000": a short list that opens under the row. */
+.ded__more { font-size: 0.8125rem; }
+.ded__more summary {
+  width: fit-content;
+  padding-block: 0.2rem;
+  color: var(--green-700);
+  font-weight: 600;
+  cursor: pointer;
+}
+.ded__more summary:hover { color: var(--green-800); }
+.ded__more summary:focus-visible { box-shadow: var(--focus); border-radius: 4px; }
+.ded__more ul { margin-top: 0.35rem; padding-left: 1.1rem; columns: 2 17rem; column-gap: 1.75rem; line-height: 1.55; color: var(--grey-600); }
+.ded__more li { break-inside: avoid; }
+
+/* Yes/no tick box under a row (government employer, parents' age). */
+.tick { display: inline-flex; align-items: center; gap: 0.55rem; min-height: 32px; font-size: 0.8125rem; color: var(--grey-600); cursor: pointer; }
+.tick input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--green-700); cursor: pointer; }
+.tick input:focus-visible { box-shadow: var(--focus); border-radius: 4px; }
+
+/* House rent: the city picker spans the amount and saving columns; the tax-free part is worked out. */
+.ded--select { grid-template-areas: "text text" "box box"; }
+@media (min-width: 40rem) {
+  .ded--select { grid-template-areas: "text box box"; }
+}
+.ded--select .ded__box { padding-inline: 0; }
+.ded__value { grid-area: box; padding-right: 0.6rem; text-align: right; font-size: 1rem; color: var(--black); font-variant-numeric: tabular-nums; }
+
+/* ---- Result rail ---- */
+.it-results {
+  display: grid;
+  gap: 0.7rem;
+  align-content: start;
+  padding: 1rem 1.25rem 1.05rem;
+  background: var(--off-white);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+@media (max-width: 29.99rem) {
+  .it-results { margin-inline: -0.35rem; padding-inline: 0.85rem; }
+  .it-regime { padding-inline: 0.65rem; }
+}
+.it-verdict { gap: 0.1rem; }
+.it-verdict .result-hero__label { font-size: 0.9375rem; font-weight: 600; color: var(--grey-600); }
+.it-verdict .result-hero__value { font-size: clamp(1.75rem, 1.35rem + 1.1vw, 2.25rem); color: var(--green-700); }
+.it-verdict[data-better="same"] .result-hero__value { color: var(--black); }
+.it-verdict__sub { font-size: 0.8125rem; color: var(--grey-600); }
+
+.it-regimes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; margin: 0; padding: 0; list-style: none; }
+.it-regime {
+  display: grid;
+  gap: 0.2rem;
+  align-content: start;
+  padding: 0.7rem 0.8rem 0.75rem;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  transition: border-color var(--dur-ui) ease, box-shadow var(--dur-ui) ease;
+}
+.it-regime.is-better { border-color: var(--green-700); box-shadow: inset 0 0 0 1px var(--green-700); }
+.it-regime__name { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; font-size: 0.8125rem; font-weight: 600; color: var(--grey-600); }
+.it-regime__tag {
+  display: none;
+  padding: 0.05rem 0.45rem;
+  border-radius: var(--r-pill);
+  background: var(--green-700);
+  color: var(--white);
+  font-size: 0.6875rem;
+  line-height: 1.5;
+}
+.it-regime.is-better .it-regime__tag { display: inline-block; }
+.it-regime__total {
+  font-family: var(--font-head);
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--black);
+  font-variant-numeric: tabular-nums;
+}
+.it-regime__bar { height: 6px; margin-block: 0.2rem 0.1rem; border-radius: 3px; background: var(--off-white); overflow: hidden; }
+.it-regime__bar span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--line-strong);
+  transform-origin: left center;
+  transform: scaleX(var(--bar, 0));
+  transition: transform 300ms var(--ease-out), background-color var(--dur-ui) ease;
+}
+.it-regime.is-better .it-regime__bar span { background: var(--green-700); }
+.it-regime__meta { font-size: 0.75rem; line-height: 1.35; color: var(--grey-600); }
+
+/* How the tax is worked out: new regime column first, the cheaper column in green. */
+.regime-table { width: 100%; border-collapse: collapse; font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+.regime-table th,
+.regime-table td { padding: 0.22rem 0.4rem; border-bottom: 1px solid var(--line); }
+.regime-table thead th { text-align: right; font-size: 0.75rem; font-weight: 600; color: var(--grey-600); }
+.regime-table th[scope="row"] { padding-left: 0; text-align: left; font-weight: 400; color: var(--grey-600); }
+.regime-table td { text-align: right; white-space: nowrap; font-weight: 500; color: var(--black); }
+.regime-table td:last-child,
+.regime-table thead th:last-child { padding-right: 0; }
+.regime-table .is-sub th[scope="row"],
+.regime-table .is-sub td { font-weight: 600; color: var(--black); }
+.regime-table .is-total th[scope="row"],
+.regime-table .is-total td { border-top: 1.5px solid var(--line-strong); border-bottom: 0; font-weight: 700; color: var(--black); }
+.regime-table[data-better="new"] thead th:nth-child(2),
+.regime-table[data-better="old"] thead th:nth-child(3),
+.regime-table[data-better="new"] .is-total td:nth-child(2),
+.regime-table[data-better="old"] .is-total td:nth-child(3) { color: var(--green-700); }
+
+.it-breakeven { font-size: 0.8125rem; line-height: 1.5; color: var(--grey-600); }
+.it-breakeven:empty { display: none; }
+
+/* Phone and tablet: both totals stay in view while you fill in deductions. */
+.it-dock { display: none; }
+@media (max-width: 63.99rem) {
+  .it-dock {
+    position: sticky;
+    bottom: calc(1rem + env(safe-area-inset-bottom));
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 0.75rem 3.75rem 0 0; /* clear of the WhatsApp button */
+    padding: 0.5rem 1rem;
+    border-radius: var(--r-pill);
+    background: var(--black);
+    color: rgb(255 255 255 / 0.78);
+    font-size: 0.75rem;
+    line-height: 1.25;
+    text-decoration: none;
+    box-shadow: var(--shadow-3);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .it-dock:hover { color: rgb(255 255 255 / 0.78); }
+  .it-dock:focus-visible { box-shadow: var(--focus); }
+  .it-dock__item { display: grid; white-space: nowrap; }
+  .it-dock strong { font-size: 0.9375rem; color: var(--white); font-variant-numeric: tabular-nums; }
+  .it-dock__item.is-better strong { color: #B6E394; }
+  .it-dock__go { margin-left: auto; font-weight: 600; color: var(--white); white-space: nowrap; }
+}
+
+/* ---- Slab-wise panel and notes, under both columns ---- */
+.it-bottom { display: grid; gap: 0.6rem; }
+.it-bottom .calc__note { max-width: none; }
+
+/* Scoped under .calc__table to override the year-by-year table's cell styles. */
+.slab-calc { display: grid; gap: 1.5rem; align-items: start; padding: 1rem 1.25rem 1.25rem; }
+.calc__table[open] .slab-calc { animation: table-in 200ms ease both; }
+@media (min-width: 60rem) {
+  .slab-calc { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 2.5rem; }
+}
+.calc__table .slab-calc__table { font-size: 0.875rem; }
+.calc__table .slab-calc__table caption { caption-side: top; padding-bottom: 0.4rem; text-align: left; font-weight: 700; color: var(--black); }
+.calc__table .slab-calc__table th,
+.calc__table .slab-calc__table td { padding: 0.4rem 0.6rem; line-height: 1.35; }
+.calc__table .slab-calc__table th { white-space: normal; }
+.calc__table .slab-calc__table thead th { position: static; font-size: 0.8125rem; vertical-align: bottom; }
+.calc__table .slab-calc__table tbody th { font-weight: 400; color: var(--grey-600); }
+.calc__table .slab-calc__table tbody tr:last-child td,
+.calc__table .slab-calc__table tbody tr:last-child th { border-bottom: 1px solid var(--line); }
+.calc__table .slab-calc__table .is-empty th,
+.calc__table .slab-calc__table .is-empty td { font-weight: 400; color: var(--grey-500); }
+.calc__table .slab-calc__table tfoot th { text-align: left; font-weight: 400; color: var(--grey-600); }
+.calc__table .slab-calc__table tfoot td { font-weight: 600; color: var(--black); }
+.calc__table .slab-calc__table .is-sum th,
+.calc__table .slab-calc__table .is-sum td { border-top: 1.5px solid var(--line-strong); font-weight: 600; color: var(--black); }
+.calc__table .slab-calc__table .is-total th,
+.calc__table .slab-calc__table .is-total td { border-bottom: 0; background: var(--green-50); font-weight: 700; color: var(--black); }
+.slab-calc__table .is-total span { font-size: 0.75rem; font-weight: 400; color: var(--grey-600); }
+@media (max-width: 37.49rem) {
+  .slab-calc { padding-inline: 0.5rem; }
+  .calc__table .slab-calc__table th,
+  .calc__table .slab-calc__table td { padding-inline: 0.4rem; font-size: 0.8125rem; }
+  .calc__table .slab-calc__table caption { padding-left: 0.4rem; }
+}
+
+/* ---- What each regime allows ---- */
+.it-h2 { font-size: var(--step-2); }
+.it-compare { display: grid; gap: 1rem; margin-top: 1rem; }
+@media (min-width: 48rem) {
+  .it-compare { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.it-compare__col {
+  display: grid;
+  gap: 0.85rem;
+  align-content: start;
+  padding: 1.25rem 1.4rem;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+.it-compare__col h3 { font-size: var(--step-1); }
+.it-compare__col h3 span { display: block; margin-top: 0.1rem; font-family: var(--font-body); font-size: 0.875rem; font-weight: 500; color: var(--grey-500); }
+.it-list { display: grid; gap: 0.45rem; margin: 0; padding: 0; list-style: none; }
+.it-list li { position: relative; padding-left: 1.6rem; line-height: 1.5; color: var(--grey-600); }
+.it-list--yes li::before {
+  content: "";
+  position: absolute;
+  left: 0.2rem;
+  top: 0.42em;
+  width: 0.65rem;
+  height: 0.35rem;
+  border-left: 2px solid var(--green-700);
+  border-bottom: 2px solid var(--green-700);
+  transform: rotate(-45deg);
+}
+.it-compare__no { padding-top: 0.85rem; border-top: 1px solid var(--line); font-size: 0.875rem; line-height: 1.55; color: var(--grey-600); }
+.it-compare__no strong { color: var(--black); }
+.it-compare__note { margin-top: 0.9rem; }
+
+/* ---- Ways to save tax: a reference table ---- */
+.it-save-head { display: grid; gap: 0.4rem; }
+.it-save-head p { max-width: 70ch; color: var(--grey-600); }
+.it-guide {
+  width: 100%;
+  margin-top: 1rem;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.875rem;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  overflow: hidden;
+}
+.it-guide th,
+.it-guide td { padding: 0.65rem 0.9rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; line-height: 1.45; }
+.it-guide thead th { background: var(--green-50); font-size: 0.8125rem; font-weight: 600; color: var(--black); }
+.it-guide tbody th { width: 24%; font-weight: 600; color: var(--black); }
+.it-guide td { color: var(--grey-600); }
+.it-guide td:nth-child(2) { white-space: nowrap; }
+.it-guide td:nth-child(3) { width: 22%; color: var(--black); }
+.it-guide tbody tr:last-child > * { border-bottom: 0; }
+
+/* Phones: each deduction becomes a block, with a small label before each detail. */
+@media (max-width: 47.99rem) {
+  .it-guide thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .it-guide,
+  .it-guide tbody,
+  .it-guide tr,
+  .it-guide th,
+  .it-guide td { display: block; width: auto; }
+  .it-guide tr { padding: 0.75rem 1rem; border-bottom: 1px solid var(--line); }
+  .it-guide tbody tr:last-child { border-bottom: 0; }
+  .it-guide th,
+  .it-guide td { padding: 0; border: 0; }
+  .it-guide tbody th { width: auto; margin-bottom: 0.3rem; font-size: 0.9375rem; }
+  .it-guide td:nth-child(3) { width: auto; }
+  .it-guide td { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 0.75rem; padding-block: 0.15rem; }
+  .it-guide td:nth-child(2) { white-space: normal; }
+  .it-guide td::before { content: attr(data-label); color: var(--grey-500); font-size: 0.8125rem; }
+}
+
+.it-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  margin-top: 1.25rem;
+  padding: 1.25rem 1.5rem;
+  background: var(--green-50);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+.it-cta h3 { font-size: var(--step-1); }
+.it-cta p { max-width: 54ch; margin-top: 0.25rem; color: var(--grey-600); }
+.it-cta__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .it-regime,
+  .it-regime__bar span { transition: none; }
+  .calc__table[open] .slab-calc { animation: none; }
+}
